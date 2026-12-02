@@ -1,13 +1,12 @@
 "use client";
 
+import { DescriptionSection } from "@/components/events-details/DescriptionSection";
+import NameHero from "@/components/events-details/NameHero";
 import { createRegistration, getEventById } from "@/lib/events-api";
+import { EventDetails } from "@/schemas/event";
 import { use, useEffect, useState } from "react";
 
-type Event = {
-  id: string;
-  name: string;
-  description: string;
-};
+
 
 export default function EventPage({
   params,
@@ -16,11 +15,11 @@ export default function EventPage({
 }) {
   const { id } = use(params);
 
-  const [event, setEvent] = useState<Event | null>(null);
+  const [event, setEvent] = useState<EventDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [registrationSuccessMessage, setRegistrationSuccess] = useState("");
-  const [registrationErrorMessage, setRegistrationError] = useState("");
+  //const [registrationSuccessMessage, setRegistrationSuccess] = useState("");
+  //const [registrationErrorMessage, setRegistrationError] = useState("");
   useEffect(() => {
     const loadEvent = async () => {
       try {
@@ -36,6 +35,7 @@ export default function EventPage({
     };
     loadEvent();
   }, [id]);
+  /*
   const handleRegister = async () => {
     if (!event) return;
     const registration = {
@@ -54,27 +54,19 @@ export default function EventPage({
       );
       setRegistrationSuccess("");
     }
-  };
+  };8*/
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
   if (!event) return null;
 
   return (
-    <div>
-      <h1>{event.name}</h1>
-      <p>{event.description}</p>
-      <button onClick = { async () => {
-       await handleRegister();
-      }}>
-        Register
-      </button>
-      {registrationSuccessMessage && (
-        <p style={{ color: "green" }}>{registrationSuccessMessage}</p>
-      )}
-      {registrationErrorMessage && (
-        <p style={{ color: "red" }}>{registrationErrorMessage}</p>
-      )}
+    <div className="flex flex-col gap-6 p-6">
+      <NameHero name={event.name} />
+      <DescriptionSection
+        detailedDescription={event.detailedDescription}
+        skillsDeveloped={event.skillsDeveloped}
+      />
     </div>
   );
 }

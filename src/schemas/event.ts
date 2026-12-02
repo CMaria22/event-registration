@@ -43,6 +43,10 @@ export const EventResponseSchema = z.union([
   successResponse(EventSchema),
   errorResponseSchema,
 ]);
+export const EventDetailsResponseSchema = z.union([
+  successResponse(EventDetailsSchema),
+  errorResponseSchema,
+]);
 
 export type EventFilterValues = {
   query: string;

@@ -1,9 +1,7 @@
-import { EventFilterValues } from "@/schemas/event";
+import { EventDetails, EventDetailsResponseSchema, EventFilterValues } from "@/schemas/event";
 import { events } from "@/mocks/fixtures";
 
-
 import {
-  EventResponseSchema,
   EventsResponseSchema,
   type Event,
 } from "@/schemas/event";
@@ -46,10 +44,10 @@ export async function getEvents(): Promise<Event[]> {
   return parsed.data.data;
 }
 
-export async function getEventById(id: string): Promise<Event> {
+export async function getEventById(id: string): Promise<EventDetails> {
   const response = await fetch(`https://api.example.com/events/${id}`);
   const json = await response.json();
-  const parsed = EventResponseSchema.safeParse(json);
+  const parsed = EventDetailsResponseSchema.safeParse(json);
   if (!parsed.success) {
     throw new ApiError(
       response.status,
