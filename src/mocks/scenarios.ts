@@ -8,7 +8,7 @@ export const malformedResponse = http.get("https://api.example.com/events", () =
         name: "Test",
         description: "Testing event",
         type: "Workshop",
-        date: "2027-01-04",
+        date: "tommorow",
         startTime: "09:00",
         location: "Bucharest",
         availability: { kind: "limited", remaining: 5 },

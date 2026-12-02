@@ -110,6 +110,7 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
 
         <div className="flex items-center justify-between gap-2 mt-3.5">
           <span
+            data-testid="status-badge"
             className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${badge.className}`}
           >
             {badge.label}
@@ -124,7 +125,15 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
             {formatFee(event.fee)}
           </span>
 
-          <RegisterButton event={event} />
+          <RegisterButton
+            event={event}
+            enabled={
+              (event.availability.kind === "limited" &&
+                event.availability.remaining > 0) ||
+              event.availability.kind === "unlimited" ||
+              event.availability.kind === "unknown"
+            }
+          />
 
           <Link
             href={`/events/${event.id}`}

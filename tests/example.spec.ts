@@ -158,3 +158,206 @@ test("eventDate: '2027-01-04' in Bucharest", async ({ browser }) => {
   await expect(card.getByText("JAN", { exact: false })).toBeVisible();
   await expect(card.getByText("4", { exact: true })).toBeVisible();
 });
+
+test("eventDate: '2027-01-04' in Shanghai", async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: "Asia/Shanghai" });
+  const page = await context.newPage();
+  await page.route(
+    "https://api.example.com/events?query=&category=all&date=anytime",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [
+            {
+              id: "evt-test",
+              name: "Test",
+              description: "Testing event",
+              type: "Workshop",
+              date: "2027-01-04",
+              startTime: "09:00",
+              location: "Bucharest",
+              availability: {
+                kind: "limited",
+                remaining: 5,
+              },
+              fee: 0,
+            },
+          ],
+          status: 200,
+          isSuccess: true,
+        }),
+      }),
+  );
+  await page.goto("/events");
+  const button = page.locator("button", { hasText: "Search" });
+  await button.click();
+  const card = page.locator("article").first();
+  await expect(card.getByText("JAN", { exact: false })).toBeVisible();
+  await expect(card.getByText("4", { exact: true })).toBeVisible();
+});
+
+test("limited/0", async ({page})=>{
+  await page.route(
+    "https://api.example.com/events?query=&category=all&date=anytime",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [
+            {
+              id: "evt-test",
+              name: "Test",
+              description: "Testing event",
+              type: "Workshop",
+              date: "2027-01-04",
+              startTime: "09:00",
+              location: "Bucharest",
+              availability: {
+                kind: "limited",
+                remaining: 0,
+              },
+              fee: 0,
+            },
+          ],
+          status: 200,
+          isSuccess: true,
+        }),
+      }),
+  );
+  await page.goto("/events");
+  const button = page.locator("button", { hasText: "Search" });
+  await button.click();
+  const card = page.locator("article").first();
+  await expect((card.getByText("Sold out"))).toBeVisible();
+  await expect((card.getByText("Register"))).toBeDisabled();
+})
+
+test("limited/5", async ({ page }) => {
+  await page.route(
+    "https://api.example.com/events?query=&category=all&date=anytime",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [
+            {
+              id: "evt-test",
+              name: "Test",
+              description: "Testing event",
+              type: "Workshop",
+              date: "2027-01-04",
+              startTime: "09:00",
+              location: "Bucharest",
+              availability: {
+                kind: "limited",
+                remaining: 5,
+              },
+              fee: 0,
+            },
+          ],
+          status: 200,
+          isSuccess: true,
+        }),
+      }),
+  );
+  await page.goto("/events");
+  const button = page.locator("button", { hasText: "Search" });
+  await button.click();
+  const card = page.locator("article").first();
+  await expect(card.getByText("5 spots left")).toBeVisible();
+  await expect(card.getByText("Register")).toBeEnabled();
+});
+
+
+test("unlimited vs unknown", async ({ page }) => {
+  await page.route(
+    "https://api.example.com/events?query=&category=all&date=anytime",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [
+            {
+              id: "evt-test",
+              name: "Test",
+              description: "Testing event",
+              type: "Workshop",
+              date: "2027-01-04",
+              startTime: "09:00",
+              location: "Bucharest",
+              availability: {
+                kind: "unlimited",
+              },
+              fee: 0,
+            },
+            {
+              id: "evt-test2",
+              name: "Test2",
+              description: "Testing event",
+              type: "Workshop",
+              date: "2027-01-04",
+              startTime: "09:00",
+              location: "Bucharest",
+              availability: {
+                kind: "unknown",
+              },
+              fee: 0,
+            },
+          ],
+          status: 200,
+          isSuccess: true,
+        }),
+      }),
+  );
+  await page.goto("/events");
+  const button = page.locator("button", { hasText: "Search" });
+  await button.click();
+  const card1 = page.locator("article").first();
+  const card2 = page.locator("article").nth(1);
+  const status1 = await card1.getByTestId("status-badge").innerText();
+  const status2 = await card2.getByTestId("status-badge").innerText();
+  await expect(status1).toBe("Unlimited seats");
+  await expect(status2).toBe("Availability unavailable");
+  await expect(status1).not.toBe("0");
+  await expect(status2).not.toBe("0");
+});
+
+test("Invalid response shape", async ({page})=>{
+  await page.route(
+    "https://api.example.com/events?query=&category=all&date=anytime",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [
+            {
+              id: "evt-test",
+              name: "Test",
+              description: "Testing event",
+              type: "Workshop",
+              date: "tomorrow",
+              startTime: "09:00",
+              availability: {
+                kind: "limited",
+                remaining: 5,
+              },
+            },
+          ],
+          status: 200,
+          isSuccess: true,
+        }),
+      }),
+  );
+  await page.goto("/events");
+  const button = page.locator("button", { hasText: "Search" });
+  await button.click();
+  await expect(page.getByText("Invalid response format")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+
+});

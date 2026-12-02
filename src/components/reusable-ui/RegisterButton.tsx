@@ -6,11 +6,13 @@ import { useRef, useState } from "react";
 
 interface RegisterButtonProps {
   event: Event;
+  enabled?: boolean;
   label?: string;
 }
 
 export function RegisterButton({
   event,
+  enabled = true,
   label = "Register",
 }: RegisterButtonProps) {
   const [isLoading, setLoading] = useState(false);
@@ -51,7 +53,7 @@ export function RegisterButton({
   return (
     <button
       type="button"
-      disabled={isLoading}
+      disabled={isLoading || !enabled}
       onClick={createRegistrationFunc}
       className="h-8 px-4 bg-primary hover:bg-deep-violet active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap"
     >
