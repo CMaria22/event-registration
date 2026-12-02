@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw/http";
-import { events, Registration, registrations } from "./fixtures";
+import { eventDetails, events, Registration, registrations } from "./fixtures";
 import { NewRegistration, newRegistrationSchema } from "@/schemas/api";
 
 export const handlers = [
@@ -29,7 +29,7 @@ export const handlers = [
   }),
   http.get("https://api.example.com/events/:id", ({ params }) => {
     const { id } = params;
-    const event = events.find((e) => e.id === id);
+    const event = eventDetails.find((e) => e.id === id);
     if (!event) {
       return HttpResponse.json(
         {

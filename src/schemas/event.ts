@@ -26,6 +26,14 @@ export const EventSchema = z.object({
 export type Availability = z.infer<typeof AvailabilitySchema>;
 export type Event = z.infer<typeof EventSchema>;
 
+export const EventDetailsSchema = EventSchema.extend({
+  fixedLocation: z.string().optional(),
+  endTime: z.string().optional(),
+  detailedDescription: z.string().optional(),
+  skillsDeveloped: z.array(z.string()).optional(),
+});
+
+export type EventDetails = z.infer<typeof EventDetailsSchema>;
 export const EventsResponseSchema = z.union([
   successResponse(EventSchema.array()),
   errorResponseSchema,
