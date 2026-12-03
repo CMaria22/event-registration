@@ -32,7 +32,7 @@ test("shows what happens when you're registered for an event", async () => {
       </Suspense>,
     );
   });
-  const title = await screen.findByRole("heading", { name: /Test/ });
+  const title = (await screen.findAllByRole("heading", { name: /Test/ }))[0];
   expect(title).toBeInTheDocument();
  /*
   const registerButton = await screen.findByRole("button", {
