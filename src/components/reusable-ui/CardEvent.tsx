@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Event } from "@/schemas/event";
 import { RegisterButton } from "./RegisterButton";
+import { formatEventDate } from "@/lib/formatters";
 
 interface EventCardProps {
   event: Event;
@@ -14,20 +15,6 @@ const BANNER_THEMES = [
   "bg-gradient-to-br from-[#1C646B] via-[#49A59B] to-[#8EDEC2]", // teal
 ];
 
-function formatEventDate(dateStr: string) {
-  const [year, month, day] = dateStr.split("-");
-  const date = new Date(Date.UTC(parseInt(year),parseInt(month)-1,parseInt(day),0,0,0,0));
-  const options: Intl.DateTimeFormatOptions = {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  };
-
-  const dataFormatted =new Intl.DateTimeFormat("en-US", options).formatToParts(date);
-  const monthFormatted = dataFormatted.find((p) => p.type === "month")?.value; 
-  const dayFormatted = dataFormatted.find((p) => p.type === "day")?.value; 
-  return { monthFormatted,dayFormatted };
-}
 
 function getAvailabilityBadge(event: Event) {
   switch (event.availability.kind) {
