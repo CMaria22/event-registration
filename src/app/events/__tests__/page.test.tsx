@@ -1,7 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { test, expect } from "vitest";
 import { server } from "@/mocks/server";
-import { conflictResponse, eventResponse } from "@/mocks/scenarios";
+import {  eventResponse } from "@/mocks/scenarios";
 import EventPage from "../[id]/page";
 import { act, Suspense } from "react";
 import { delay, http, HttpResponse } from "msw";
@@ -32,7 +32,8 @@ test("shows what happens when you're registered for an event", async () => {
       </Suspense>,
     );
   });
-  const title = (await screen.findAllByRole("heading", { name: /Test/ }))[0];
+  const heroSection = await screen.getByRole("region", { name: "Event name" });
+  const title = within(heroSection).getByRole("heading", { name: /Test/ });
   expect(title).toBeInTheDocument();
  /*
   const registerButton = await screen.findByRole("button", {

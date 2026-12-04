@@ -2,22 +2,28 @@
 
 import { createRegistration } from "@/lib/events-api";
 import { Event } from "@/schemas/event";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+
+type Action = "register" | "redirect";
 
 interface RegisterButtonProps {
   event: Event;
   enabled?: boolean;
   label?: string;
+  action?: Action;
 }
 
 export function RegisterButton({
   event,
   enabled = true,
   label = "Register",
+  action = "register",
 }: RegisterButtonProps) {
   const [isLoading, setLoading] = useState(false);
  
   const isRequesting = useRef(false);
+  const router = useRouter();
 
   const sleep = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -49,12 +55,19 @@ export function RegisterButton({
       setLoading(false);
     }
   };
+  const handleClick = async () => {
+    if (action === "register") {
+      await createRegistrationFunc();
+    } else if (action === "redirect") {
+      router.push(`/events/${event.id}/register`);
+    }
+  };
 
-  return (
+    return (
     <button
       type="button"
       disabled={isLoading || !enabled}
-      onClick={createRegistrationFunc}
+      onClick={handleClick}
       className="h-8 px-4 bg-primary hover:bg-deep-violet active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap"
     >
       {isLoading ? "Registering..." : label}
