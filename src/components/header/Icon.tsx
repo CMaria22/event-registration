@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 export type IconName = "search" | "list" | "user";
 
-
 const paths: Record<IconName, ReactNode> = {
   search: (
     <>

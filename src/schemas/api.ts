@@ -10,11 +10,11 @@ export const newRegistrationSchema = z.object({
 export type NewRegistration = z.infer<typeof newRegistrationSchema>;
 
 export const successResponse = <T extends z.ZodTypeAny>(data: T) =>
-  z.object({ data, status: z.number() , isSuccess: z.literal(true)});
+  z.object({ data, status: z.number(), isSuccess: z.literal(true) });
 
 export const errorResponseSchema = z.object({
   error: z.string(),
   status: z.number(),
   fields: z.array(z.string()).optional(),
-  isSuccess: z.literal(false)
+  isSuccess: z.literal(false),
 });

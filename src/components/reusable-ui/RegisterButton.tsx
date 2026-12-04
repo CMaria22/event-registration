@@ -21,7 +21,7 @@ export function RegisterButton({
   action = "register",
 }: RegisterButtonProps) {
   const [isLoading, setLoading] = useState(false);
- 
+
   const isRequesting = useRef(false);
   const router = useRouter();
 
@@ -29,7 +29,6 @@ export function RegisterButton({
     new Promise<void>((resolve) => setTimeout(resolve, ms));
 
   const createRegistrationFunc = async () => {
-    
     if (isRequesting.current) return;
 
     isRequesting.current = true;
@@ -63,7 +62,7 @@ export function RegisterButton({
     }
   };
 
-    return (
+  return (
     <button
       type="button"
       disabled={isLoading || !enabled}
@@ -74,5 +73,3 @@ export function RegisterButton({
     </button>
   );
 }
-
-

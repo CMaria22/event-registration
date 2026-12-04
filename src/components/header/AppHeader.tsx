@@ -3,12 +3,11 @@ import DesktopNav from "./DesktopNav";
 import MobileMenu from "./MobileMenu";
 import { getCookieInfo } from "@/lib/getCookieInfo";
 
-
-export default  async function AppHeader() {
+export default async function AppHeader() {
   const user_id = await getCookieInfo();
-  let userName="Guest";
-  if(user_id){
-    userName = user_id==="user-id-1"? "Alice" : "Bob";
+  let userName = "Guest";
+  if (user_id) {
+    userName = user_id === "user-id-1" ? "Alice" : "Bob";
   }
 
   return (

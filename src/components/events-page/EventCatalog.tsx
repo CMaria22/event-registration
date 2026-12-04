@@ -5,9 +5,7 @@ interface EventCatalogProps {
   events: Event[];
 }
 
-export function EventCatalog({
-  events
-}: EventCatalogProps) {
+export function EventCatalog({ events }: EventCatalogProps) {
   return (
     <section className="w-full">
       <div className="mb-4 flex items-baseline justify-between">

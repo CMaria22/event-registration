@@ -2,17 +2,13 @@ import RegistrationsCatalog from "@/components/registrations-page/RegistrationsC
 import { UserSelector } from "@/components/user/UserSelector";
 import { getCookieInfo } from "@/lib/getCookieInfo";
 
-
-
-export  default  async function MyRegistrationPage() {
-
+export default async function MyRegistrationPage() {
   const user_id = await getCookieInfo();
 
   return (
     <>
-      <UserSelector/>
+      <UserSelector />
       <RegistrationsCatalog user_id={user_id} />
     </>
   );
 }
-

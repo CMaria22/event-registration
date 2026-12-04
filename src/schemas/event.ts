@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { errorResponseSchema, successResponse } from "./api";
 
-
 export const AvailabilitySchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("limited"),

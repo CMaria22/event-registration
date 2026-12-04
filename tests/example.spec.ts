@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { registrations } from "@/mocks/fixtures";
 
-
 test("has h2 Events", async ({ page }) => {
   await page.goto("/events");
 
@@ -15,19 +14,17 @@ test("has h2 Events", async ({ page }) => {
 });
 
 test("alice page contains alice's events", async ({ page }) => {
-   await page.route(
-     "https://api.example.com/registrations/user-id-1",
-     (route) =>
-       route.fulfill({
-         status: 200,
-         contentType: "application/json",
-         body: JSON.stringify({
-           data: registrations.filter((r) => r.id_user === "user-id-1"),
-           status: 200,
-           isSuccess: true,
-         }),
-       }),
-   );
+  await page.route("https://api.example.com/registrations/user-id-1", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: registrations.filter((r) => r.id_user === "user-id-1"),
+        status: 200,
+        isSuccess: true,
+      }),
+    }),
+  );
   await page.goto("/my-registration");
   await page.click('button:has-text("Alice")');
   const alicereg = registrations.filter((r) => r.id_user === "user-id-1");
@@ -198,7 +195,7 @@ test("eventDate: '2027-01-04' in Shanghai", async ({ browser }) => {
   await expect(card.getByText("4", { exact: true })).toBeVisible();
 });
 
-test("limited/0", async ({page})=>{
+test("limited/0", async ({ page }) => {
   await page.route(
     "https://api.example.com/events?query=&category=all&date=anytime",
     (route) =>
@@ -231,9 +228,9 @@ test("limited/0", async ({page})=>{
   const button = page.locator("button", { hasText: "Search" });
   await button.click();
   const card = page.locator("article").first();
-  await expect((card.getByText("Sold out"))).toBeVisible();
-  await expect((card.getByText("Register"))).toBeDisabled();
-})
+  await expect(card.getByText("Sold out")).toBeVisible();
+  await expect(card.getByText("Register")).toBeDisabled();
+});
 
 test("limited/5", async ({ page }) => {
   await page.route(
@@ -271,7 +268,6 @@ test("limited/5", async ({ page }) => {
   await expect(card.getByText("5 spots left")).toBeVisible();
   await expect(card.getByText("Register")).toBeEnabled();
 });
-
 
 test("unlimited vs unknown", async ({ page }) => {
   await page.route(
@@ -327,7 +323,7 @@ test("unlimited vs unknown", async ({ page }) => {
   await expect(status2).not.toBe("0");
 });
 
-test("Invalid response shape", async ({page})=>{
+test("Invalid response shape", async ({ page }) => {
   await page.route(
     "https://api.example.com/events?query=&category=all&date=anytime",
     (route) =>
@@ -359,5 +355,4 @@ test("Invalid response shape", async ({page})=>{
   await button.click();
   await expect(page.getByText("Invalid response format")).toBeVisible();
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
-
 });

@@ -9,8 +9,6 @@ import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 
-
-
 export default function EventPage({
   params,
 }: {
@@ -37,7 +35,6 @@ export default function EventPage({
     };
     loadEvent();
   }, [id]);
-
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
@@ -66,4 +63,3 @@ export default function EventPage({
     </div>
   );
 }
-

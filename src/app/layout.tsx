@@ -32,9 +32,7 @@ export default function RootLayout({
       >
         <MSWProvider>
           <AppHeader />
-          <main >
-            {children}
-          </main>
+          <main>{children}</main>
           <BottomTabBar />
         </MSWProvider>
       </body>

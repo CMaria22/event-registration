@@ -1,9 +1,7 @@
-
 import { EventCatalog } from "@/components/events-page/EventCatalog";
 import { EventsExplorer } from "@/components/events-page/EventsExplorer";
 import Hero from "@/components/reusable-ui/Hero";
 import { getInitialEvents } from "@/lib/events-api";
-
 
 export default async function EventsPage() {
   const events = await getInitialEvents();

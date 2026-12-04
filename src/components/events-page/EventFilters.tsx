@@ -3,9 +3,8 @@
 import { SearchInput } from "../reusable-ui/SearchInput";
 import { FilterSelect } from "../reusable-ui/FilterSelect";
 import { SearchButton } from "../reusable-ui/SearchButton";
-import {  useState } from "react";
+import { useState } from "react";
 import { EventFilterValues } from "@/schemas/event";
-
 
 interface EventFiltersProps {
   onSearch: (filters: EventFilterValues) => void;
@@ -34,12 +33,10 @@ export function EventFilters({ onSearch }: EventFiltersProps) {
   const update = (key: keyof EventFilterValues) => (value: string) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
 
-
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     onSearch(filters);
   };
-
 
   return (
     <div className="flex flex-col gap-3 md:flex-row">

@@ -13,7 +13,8 @@ export const handlers = [
 
     const filtered = events.filter((e) => {
       const matchesQuery = e.name.toLowerCase().includes(query);
-      const matchesCategory = category === "all" || e.type.toLowerCase() === category;
+      const matchesCategory =
+        category === "all" || e.type.toLowerCase() === category;
       const matchesDate =
         date === "anytime" ||
         (date === "today" && e.date === todayStr) ||

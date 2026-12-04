@@ -15,7 +15,6 @@ const BANNER_THEMES = [
   "bg-gradient-to-br from-[#1C646B] via-[#49A59B] to-[#8EDEC2]", // teal
 ];
 
-
 function getAvailabilityBadge(event: Event) {
   switch (event.availability.kind) {
     case "unlimited":
@@ -42,7 +41,9 @@ function getAvailabilityBadge(event: Event) {
       }
     default:
       const _exhaustiveCheck: never = event.availability;
-      throw new Error(`Unhandled availability: ${JSON.stringify(_exhaustiveCheck)}`);
+      throw new Error(
+        `Unhandled availability: ${JSON.stringify(_exhaustiveCheck)}`,
+      );
   }
 }
 

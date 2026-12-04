@@ -1,36 +1,38 @@
 import { http, HttpResponse } from "msw/http";
 //malformed event
-export const malformedResponse = http.get("https://api.example.com/events", () =>
-  HttpResponse.json({
-    data: [
-      {
-        id: "evt-test",
-        name: "Test",
-        description: "Testing event",
-        type: "Workshop",
-        date: "tommorow",
-        startTime: "09:00",
-        location: "Bucharest",
-        availability: { kind: "limited", remaining: 5 },
-        fee: 0,
-      },
-    ],
-    status: 200,
-    isSuccess: true,
-  }),
+export const malformedResponse = http.get(
+  "https://api.example.com/events",
+  () =>
+    HttpResponse.json({
+      data: [
+        {
+          id: "evt-test",
+          name: "Test",
+          description: "Testing event",
+          type: "Workshop",
+          date: "tommorow",
+          startTime: "09:00",
+          location: "Bucharest",
+          availability: { kind: "limited", remaining: 5 },
+          fee: 0,
+        },
+      ],
+      status: 200,
+      isSuccess: true,
+    }),
 );
-
-
 
 //401
 export const unauthorizedResponse = http.get(
   "https://api.example.com/registrations/:id",
   () => {
-    return HttpResponse.json({ error: "Unauthorized", status:401, isSuccess:false }, { status: 401 });
+    return HttpResponse.json(
+      { error: "Unauthorized", status: 401, isSuccess: false },
+      { status: 401 },
+    );
   },
 );
 //401 cu retry
-
 
 let registrationsCalls = 0;
 const FAIL_UNTIL = 2; // primele 2 cereri = 401 (mount dublu din Strict Mode)
@@ -77,7 +79,7 @@ export const eventResponse = http.get(
         startTime: "09:00",
         endTime: "12:00",
         location: "Bucharest",
-        availability: {kind: "limited", remaining:5},
+        availability: { kind: "limited", remaining: 5 },
         fee: 0,
       },
       status: 200,
@@ -88,14 +90,16 @@ export const eventResponse = http.get(
 export const conflictResponse = http.post(
   "https://api.example.com/registrations",
   () => {
-    return HttpResponse.json({
-      error: "Already registered for this event",
-      status: 409,
-      isSuccess: false,
-    },
-  {
-    status:409
-  });
+    return HttpResponse.json(
+      {
+        error: "Already registered for this event",
+        status: 409,
+        isSuccess: false,
+      },
+      {
+        status: 409,
+      },
+    );
   },
 );
 
@@ -104,7 +108,7 @@ export const unprocessableRegistrationResponse = http.post(
   "https://api.example.com/registrations",
   () => {
     return HttpResponse.json(
-      { error: "Invalid registration data", status:422, isSuccess:false },
+      { error: "Invalid registration data", status: 422, isSuccess: false },
       { status: 422 },
     );
   },
@@ -114,11 +118,14 @@ export const unprocessableRegistrationResponse = http.post(
 export const serverErrorResponse = http.get(
   "https://api.example.com/events",
   () => {
-    return HttpResponse.json({
-      error: "Internal Server Error",
-      status: 500,
-      isSuccess: false,
-    },{status:500});
+    return HttpResponse.json(
+      {
+        error: "Internal Server Error",
+        status: 500,
+        isSuccess: false,
+      },
+      { status: 500 },
+    );
   },
 );
 //slow response
@@ -126,7 +133,10 @@ export const slowResponse = http.get(
   "https://api.example.com/events",
   async () => {
     await new Promise((resolve) => setTimeout(resolve, 5000)); // 5 seconds delay
-    return HttpResponse.json({ error: "Request timed out" , status: 408, isSuccess:false}, { status: 408 });
+    return HttpResponse.json(
+      { error: "Request timed out", status: 408, isSuccess: false },
+      { status: 408 },
+    );
   },
 );
 // invalid json structure
@@ -134,14 +144,18 @@ export const invalidJsonResponse = http.get(
   "https://api.example.com/events",
   () => {
     return HttpResponse.json(
-      { invalidField: "This is not the expected structure", status:200, isSuccess:false },
+      {
+        invalidField: "This is not the expected structure",
+        status: 200,
+        isSuccess: false,
+      },
       { status: 200 },
     );
   },
 );
 export const scenarios = {
   default: [],
-  malformedEvents:[malformedResponse],
+  malformedEvents: [malformedResponse],
   serverError: [serverErrorResponse],
   slow: [slowResponse],
   invalidJson: [invalidJsonResponse],

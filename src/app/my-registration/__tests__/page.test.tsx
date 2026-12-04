@@ -1,5 +1,3 @@
-
-
 import RegistrationsCatalog from "@/components/registrations-page/RegistrationsCatalog";
 import { registrations } from "@/mocks/fixtures";
 import { server } from "@/mocks/server";
@@ -8,7 +6,6 @@ import { delay, http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 
 test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async () => {
- 
   server.use(
     http.get(
       "https://api.example.com/registrations/:userId",
@@ -33,24 +30,19 @@ test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async (
           });
         }
 
-        return HttpResponse.json({ isSuccess: true,status: 200, data: [] });
+        return HttpResponse.json({ isSuccess: true, status: 200, data: [] });
       },
     ),
   );
 
- 
   const { rerender } = render(<RegistrationsCatalog user_id="user-id-1" />);
 
-  
   rerender(<RegistrationsCatalog user_id="user-id-2" />);
 
-  
   expect(await screen.findByText(/Design Systems 101/)).toBeInTheDocument();
 
- 
   await new Promise((resolve) => setTimeout(resolve, 750));
 
-  
   await waitFor(() => {
     expect(screen.getByText(/Design Systems 101/)).toBeInTheDocument();
     expect(screen.queryByText(/Product Design Sprint/)).not.toBeInTheDocument();
@@ -58,51 +50,48 @@ test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async (
   });
 });
 
-test("testing retry", async ()=>{
-   server.use(
-     http.get(
-       "https://api.example.com/registrations/user-id-1",
-       async () => {
-         await delay(200);
-         return HttpResponse.json(
-           {
-             isSuccess: false,
-             status: 401,
-             error: "Session expired — sign in again",
-           },
-           { status: 401 },
-         );
-       },
-       { once: true },
-     ),
-     http.get(
-       "https://api.example.com/registrations/user-id-1",
-       async () => {
-         return HttpResponse.json(
-           { isSuccess: true, status: 200, data: [] },
-         );
-       },
-       { once: true },
-     ),
-   );
-    
-    render(<RegistrationsCatalog user_id="user-id-1" />);
-    expect(await screen.findByText(/Loading.../)).toBeInTheDocument();
-    expect(
-      await screen.findByText(/Session expired — sign in again/),
-    ).toBeInTheDocument();
+test("testing retry", async () => {
+  server.use(
+    http.get(
+      "https://api.example.com/registrations/user-id-1",
+      async () => {
+        await delay(200);
+        return HttpResponse.json(
+          {
+            isSuccess: false,
+            status: 401,
+            error: "Session expired — sign in again",
+          },
+          { status: 401 },
+        );
+      },
+      { once: true },
+    ),
+    http.get(
+      "https://api.example.com/registrations/user-id-1",
+      async () => {
+        return HttpResponse.json({ isSuccess: true, status: 200, data: [] });
+      },
+      { once: true },
+    ),
+  );
 
-    (await screen.findByRole("button")).click();
-    expect( await screen.findByText(/No registrations found./)).toBeInTheDocument();
+  render(<RegistrationsCatalog user_id="user-id-1" />);
+  expect(await screen.findByText(/Loading.../)).toBeInTheDocument();
+  expect(
+    await screen.findByText(/Session expired — sign in again/),
+  ).toBeInTheDocument();
 
-})
+  (await screen.findByRole("button")).click();
+  expect(
+    await screen.findByText(/No registrations found./),
+  ).toBeInTheDocument();
+});
 
-test("Alice is selected",
-   async ()=>{
-   const others = registrations.filter((reg) => reg.id_user !== "user-id-1");
-   render(<RegistrationsCatalog user_id="user-id-1" />);
-   others.forEach((reg) => {
-     expect(screen.queryByText(reg.event_name)).not.toBeInTheDocument();
-   });
-   }
-);
+test("Alice is selected", async () => {
+  const others = registrations.filter((reg) => reg.id_user !== "user-id-1");
+  render(<RegistrationsCatalog user_id="user-id-1" />);
+  others.forEach((reg) => {
+    expect(screen.queryByText(reg.event_name)).not.toBeInTheDocument();
+  });
+});

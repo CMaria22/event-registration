@@ -1,10 +1,11 @@
-import { EventDetails, EventDetailsResponseSchema, EventFilterValues } from "@/schemas/event";
+import {
+  EventDetails,
+  EventDetailsResponseSchema,
+  EventFilterValues,
+} from "@/schemas/event";
 import { events } from "@/mocks/fixtures";
 
-import {
-  EventsResponseSchema,
-  type Event,
-} from "@/schemas/event";
+import { EventsResponseSchema, type Event } from "@/schemas/event";
 import {
   CreateRegistrationResponseSchema,
   DeleteRegistrationResponseSchema,
@@ -163,10 +164,9 @@ export async function getEventsFiltered(
       `${parsed.data.error} (${parsed.data.status})`,
     );
   }
-console.log( parsed.data.data[0].date)
+  console.log(parsed.data.data[0].date);
   return parsed.data.data;
 }
-
 
 export async function getInitialEvents(): Promise<Event[]> {
   return events;

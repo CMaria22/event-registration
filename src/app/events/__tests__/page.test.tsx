@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { test, expect } from "vitest";
 import { server } from "@/mocks/server";
-import {  eventResponse } from "@/mocks/scenarios";
+import { eventResponse } from "@/mocks/scenarios";
 import EventPage from "../[id]/page";
 import { act, Suspense } from "react";
 import { delay, http, HttpResponse } from "msw";
@@ -35,7 +35,7 @@ test("shows what happens when you're registered for an event", async () => {
   const heroSection = await screen.getByRole("region", { name: "Event name" });
   const title = within(heroSection).getByRole("heading", { name: /Test/ });
   expect(title).toBeInTheDocument();
- /*
+  /*
   const registerButton = await screen.findByRole("button", {
     name: /Register/,
   });
@@ -57,7 +57,7 @@ test("A request is pending", async () => {
       return HttpResponse.json({});
     }),
   );
-  const event_test : Event = {
+  const event_test: Event = {
     id: "evt-test",
     name: "Test event",
     description: "Description of the test event.",
@@ -65,13 +65,15 @@ test("A request is pending", async () => {
     date: "2027-01-04",
     startTime: "09:00",
     location: "Bucharest",
-    availability:{kind:"limited",remaining:5},
+    availability: { kind: "limited", remaining: 5 },
     fee: 0,
   };
-  render(<RegisterButton event={event_test}/>);
+  render(<RegisterButton event={event_test} />);
   const button = screen.getByRole("button", { name: "Register" });
-  button.click()
-  const button_pending = await screen.findByRole("button", { name: "Registering..." });
+  button.click();
+  const button_pending = await screen.findByRole("button", {
+    name: "Registering...",
+  });
   expect(button_pending).toBeDisabled();
 });
 
@@ -83,12 +85,10 @@ test("typing 'prod' in search shows only the matching event", async () => {
     </EventsExplorer>,
   );
 
-
   expect(screen.getAllByRole("article")).toHaveLength(events.length);
 
   await user.type(screen.getByPlaceholderText(/search workshops/i), "prod");
   await user.click(screen.getByRole("button", { name: "Search" }));
-
 
   await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
   expect(
@@ -96,5 +96,3 @@ test("typing 'prod' in search shows only the matching event", async () => {
   ).toBeInTheDocument();
   expect(screen.queryByText("React Patterns Lab")).not.toBeInTheDocument();
 });
-
-

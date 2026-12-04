@@ -3,7 +3,6 @@
 interface FilterOption {
   label: string;
   value: string;
- 
 }
 interface FilterSelectProps {
   prefix: string;
@@ -11,11 +10,7 @@ interface FilterSelectProps {
   onChange: (value: string) => void;
 }
 
-export function FilterSelect({
-  prefix,
-  options,
-  onChange
-}: FilterSelectProps) {
+export function FilterSelect({ prefix, options, onChange }: FilterSelectProps) {
   return (
     <div className="relative w-full sm:w-auto min-w-[175px]">
       <select

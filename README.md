@@ -7,16 +7,16 @@ every HTTP response (`https://api.example.com/...`) is simulated with
 
 ## Versions this project was built and verified with
 
-| Tool | Version |
-|---|---|
-| Next.js | 15.5.29 |
-| React / React DOM | 19.1.0 |
-| MSW | 3.0.4 |
-| Zod | 4.6.7 |
-| Vitest | 5.1.0 |
+| Tool                               | Version        |
+| ---------------------------------- | -------------- |
+| Next.js                            | 15.5.29        |
+| React / React DOM                  | 19.1.0         |
+| MSW                                | 3.0.4          |
+| Zod                                | 4.6.7          |
+| Vitest                             | 5.1.0          |
 | Testing Library (react / jest-dom) | 16.3.3 / 7.0.1 |
-| Playwright | 1.65.0 |
-| TypeScript | 5.9.3 |
+| Playwright                         | 1.65.0         |
+| TypeScript                         | 5.9.3          |
 
 ## Prerequisites
 
@@ -54,10 +54,10 @@ Open <http://localhost:3000/events>. Other pages: `/events/<id>` (for example
 There are two separate MSW setups sharing the same handlers
 (`src/mocks/handlers.ts`):
 
-| Where | Entry point | When it starts |
-|---|---|---|
+| Where                   | Entry point                            | When it starts                                                                                                                                                                  |
+| ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Browser (`npm run dev`) | `src/mocks/browser.ts` (`setupWorker`) | `src/app/msw-provider.tsx` mounts `msw-init.tsx`, which calls `worker.start()`. The page renders nothing until the worker is ready, so no request escapes before mocking is on. |
-| Tests (Vitest) | `src/mocks/server.ts` (`setupServer`) | `vitest.setup.ts` calls `server.listen({ onUnhandledFrame: "error" })` before all tests. |
+| Tests (Vitest)          | `src/mocks/server.ts` (`setupServer`)  | `vitest.setup.ts` calls `server.listen({ onUnhandledFrame: "error" })` before all tests.                                                                                        |
 
 Details:
 
@@ -84,16 +84,15 @@ Registrations are kept in memory and reset when the page reloads.
 
 Failure scenarios live in `src/mocks/scenarios.ts`:
 
-| Export | Simulates |
-|---|---|
-| `unauthorizedResponse` | 401 |
-| `conflictResponse` | 409 "Already registered" |
-| `unprocessableRegistrationResponse` | 422 |
-| `serverErrorResponse` | 500 on `GET /events` |
-| `slowResponse` | 5 second delay on `GET /events` |
-| `invalidJsonResponse` | 200 with a body that fails Zod validation |
-| `eventResponse` | a single test event (`evt-test`), used in unit tests |
-
+| Export                              | Simulates                                            |
+| ----------------------------------- | ---------------------------------------------------- |
+| `unauthorizedResponse`              | 401                                                  |
+| `conflictResponse`                  | 409 "Already registered"                             |
+| `unprocessableRegistrationResponse` | 422                                                  |
+| `serverErrorResponse`               | 500 on `GET /events`                                 |
+| `slowResponse`                      | 5 second delay on `GET /events`                      |
+| `invalidJsonResponse`               | 200 with a body that fails Zod validation            |
+| `eventResponse`                     | a single test event (`evt-test`), used in unit tests |
 
 **In the browser**, set an environment variable and restart the dev server
 (Next inlines `NEXT_PUBLIC_*` values at startup):
@@ -107,12 +106,12 @@ Valid names: `default` (no override), `serverError`, `slow`, `invalidJson`,
 
 ## Run the tests
 
-| Command | What it does |
-|---|---|
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest unit tests, run once |
-| `npm run test:e2e` | Playwright on Chromium, Firefox and WebKit |
+| Command             | What it does                               |
+| ------------------- | ------------------------------------------ |
+| `npm run lint`      | ESLint                                     |
+| `npm run typecheck` | `tsc --noEmit`                             |
+| `npm test`          | Vitest unit tests, run once                |
+| `npm run test:e2e`  | Playwright on Chromium, Firefox and WebKit |
 
 Useful variants:
 

@@ -3,14 +3,16 @@ import { EventDetails } from "@/schemas/event";
 import { CircleDot, Clock4, Crosshair } from "lucide-react";
 import { RegisterButton } from "../reusable-ui/RegisterButton";
 
-
 export function RegisterSection({ event }: { event: EventDetails }) {
-     const { monthFormatted, dayFormatted, weekdayFormatted, yearFormatted } = formatEventDate(event.date);
+  const { monthFormatted, dayFormatted, weekdayFormatted, yearFormatted } =
+    formatEventDate(event.date);
   return (
     <>
       <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-6 shadow-sm lg:w-1/3">
         <span className="w-fit rounded-full bg-violet-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-deep-violet">
-         {event.location==="Online" ? "Online · Workshop" : "In person · Workshop"}
+          {event.location === "Online"
+            ? "Online · Workshop"
+            : "In person · Workshop"}
         </span>
 
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
@@ -72,7 +74,9 @@ export function RegisterSection({ event }: { event: EventDetails }) {
           action="redirect"
         />
         <span className="mx-auto block w-fit rounded-full px-2 py-0.5 text-[11px] tracking-wide text-slate-400">
-          {event.fee === 0 ? "Free event · Confirmation is immediate" : `$${event.fee} · Confirmation through email`}
+          {event.fee === 0
+            ? "Free event · Confirmation is immediate"
+            : `$${event.fee} · Confirmation through email`}
         </span>
       </div>
     </>

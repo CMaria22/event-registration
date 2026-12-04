@@ -18,5 +18,3 @@ export async function setUserAction(userId: string) {
     maxAge: 60 * 60 * 3, // Expires in 3 hours
   });
 }
-
-

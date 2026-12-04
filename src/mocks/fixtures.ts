@@ -1,6 +1,5 @@
 import { Event, EventDetails } from "@/schemas/event";
 
-
 export const events: Event[] = [
   {
     id: "evt-001",
@@ -10,7 +9,7 @@ export const events: Event[] = [
     date: "2026-11-28",
     startTime: "09:00",
     location: "Bucharest",
-    availability: {kind:"limited",remaining:5},
+    availability: { kind: "limited", remaining: 5 },
     fee: 0,
   },
   {
@@ -21,7 +20,7 @@ export const events: Event[] = [
     date: "2027-01-12",
     startTime: "09:00",
     location: "Online",
-    availability: {kind:"unlimited"},
+    availability: { kind: "unlimited" },
     fee: 0,
   },
   {
@@ -32,7 +31,7 @@ export const events: Event[] = [
     date: "2027-01-18",
     startTime: "09:00",
     location: "Cluj-Napoca",
-    availability: {kind:"limited",remaining:0},
+    availability: { kind: "limited", remaining: 0 },
     fee: 0,
   },
   {
@@ -43,7 +42,7 @@ export const events: Event[] = [
     date: "2027-01-26",
     startTime: "09:00",
     location: "Online",
-    availability: {kind:"unknown"},
+    availability: { kind: "unknown" },
     fee: 0,
   },
 ];
@@ -115,14 +114,12 @@ export const eventDetails: EventDetails[] = [
   },
 ];
 
-
-
 export type Registration = {
   id: string;
   event_name: string;
   id_event: string;
   id_user: string;
-  date: string; 
+  date: string;
 };
 
 export type User = {
@@ -141,13 +138,11 @@ export const users: User[] = [
   },
 ];
 
-
-
 export const registrations: Registration[] = [
   {
     id: "reg-1",
     id_event: "evt-001",
-    event_name: "Product Design Sprint", 
+    event_name: "Product Design Sprint",
     id_user: "user-id-1",
     date: "2026-11-02",
   },

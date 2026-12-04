@@ -1,6 +1,5 @@
 "use client";
 
-
 interface SearchInputProps {
   value: string;
   placeholder?: string;
@@ -10,7 +9,7 @@ interface SearchInputProps {
 export function SearchInput({
   value,
   placeholder = "Search workshops, topics or hosts...",
-  onChange
+  onChange,
 }: SearchInputProps) {
   return (
     <div className="relative flex-1 min-w-[260px]">
