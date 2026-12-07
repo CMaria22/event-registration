@@ -8,17 +8,19 @@ import { useRef, useState } from "react";
 type Action = "register" | "redirect";
 
 interface RegisterButtonProps {
-  event: Event;
+  event: Event; 
   enabled?: boolean;
   label?: string;
   action?: Action;
+ 
 }
 
-export function RegisterButton({
+export  function RegisterButton({
   event,
-  enabled = true,
+  enabled = true, 
   label = "Register",
   action = "register",
+
 }: RegisterButtonProps) {
   const [isLoading, setLoading] = useState(false);
 

@@ -93,7 +93,6 @@ export async function getMyRegistrations(
 
 export async function createRegistration(registration: {
   id_event: string;
-  id_user: string;
   event_name: string;
   date: string;
 }): Promise<void> {

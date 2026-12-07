@@ -21,19 +21,28 @@ export default function EventPage({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+     let cancelled = false;
     const loadEvent = async () => {
       try {
         const res = await getEventById(id);
-        setEvent(res);
+        if (!cancelled) {
+          setEvent(res);
+        }
       } catch (err) {
+        if (!cancelled) {
         setError(
           err instanceof Error ? err.message : "An unknown error occurred",
         );
+      }
       } finally {
-        setLoading(false);
+        if (!cancelled)
+          setLoading(false);
       }
     };
     loadEvent();
+     return () => {
+       cancelled = true;
+     };
   }, [id]);
 
   if (loading) return <p>Loading...</p>;
