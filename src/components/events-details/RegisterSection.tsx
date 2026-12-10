@@ -22,7 +22,7 @@ export function RegisterSection({ event }: { event: EventDetails }) {
           {event.description}
         </p>
 
-        <div className="flex flex-col gap-5 border-y border-slate-100 py-5">
+        <div className="flex flex-col gap-5 border-y border-border py-5">
           <div className="flex items-center gap-3">
             <Clock4 className="h-6 w-6 shrink-0 text-slate-900" />
             <div className="flex flex-col">

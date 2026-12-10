@@ -58,7 +58,7 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
   const themeClass = BANNER_THEMES[colorIndex % BANNER_THEMES.length];
 
   return (
-    <article className="group flex flex-col bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-xs hover:shadow-md hover:border-slate-300/90 transition-all">
+    <article className="group flex flex-col bg-background border border-border/80 rounded-2xl p-3.5 shadow-xs hover:shadow-md hover:border-slate-300/90 transition-all">
       <div
         className={`relative h-40 w-full rounded-xl p-4 flex flex-col justify-end overflow-hidden ${themeClass}`}
       >
@@ -108,27 +108,29 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
           </span>
         </div>
 
-        <div className="flex items-center justify-between pt-4 mt-auto">
-          <span className="text-sm font-bold text-text">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 pt-4 mt-auto">
+          <span className="text-sm font-bold text-text whitespace-nowrap">
             {formatFee(event.fee)}
           </span>
 
-          <RegisterButton
-            event={event}
-            enabled={
-              (event.availability.kind === "limited" &&
-                event.availability.remaining > 0) ||
-              event.availability.kind === "unlimited" ||
-              event.availability.kind === "unknown"
-            }
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <RegisterButton
+              event={event}
+              enabled={
+                (event.availability.kind === "limited" &&
+                  event.availability.remaining > 0) ||
+                event.availability.kind === "unlimited" ||
+                event.availability.kind === "unknown"
+              }
+            />
 
-          <Link
-            href={`/events/${event.id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EFEAFE] hover:bg-[#E3DAFD] text-[#6338F5] text-xs font-semibold transition-colors"
-          >
-            <span>View details</span>
-          </Link>
+            <Link
+              href={`/events/${event.id}`}
+              className="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2 rounded-xl bg-[#EFEAFE] hover:bg-[#E3DAFD] text-[#6338F5] text-xs font-semibold transition-colors"
+            >
+              <span>View details</span>
+            </Link>
+          </div>
         </div>
       </div>
     </article>

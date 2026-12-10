@@ -24,7 +24,7 @@ export function EventCatalog({ events }: EventCatalogProps) {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center text-sm text-slate-500">
+        <div className="bg-white border border-border/80 rounded-2xl p-12 text-center text-sm text-slate-500">
           No events found matching your criteria.
         </div>
       )}

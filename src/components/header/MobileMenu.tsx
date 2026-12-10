@@ -25,7 +25,7 @@ export default function MobileMenu({ children }: { children: ReactNode }) {
       {open && (
         <div
           id="mobile-panel"
-          className="absolute inset-x-0 top-full border-b border-t border-slate-200 bg-white px-4 py-4 text-sm md:hidden"
+          className="absolute inset-x-0 top-full border-b border-t border-border bg-background px-4 py-4 text-sm md:hidden"
         >
           {children}
 

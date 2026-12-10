@@ -8,6 +8,7 @@
   --text: #202b48;
   --succes: #138a67;
   --danger: #cf4f58;
+    --border: #e2e8f0;
 }
 
 @theme inline {
@@ -18,14 +19,22 @@
   --color-text: var(--text);
   --color-success: var(--succes);
   --color-danger: var(--danger);
+  --color-border: var(--border);
+  
 }
-/*
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #090909;
+    --foreground: #4a4747;
+    --deep-violet: #4c2fce;
+    --primary: #6548e8;
+  --text: #eceef3;
+  --succes: #138a67;
+  --danger: #cf4f58;
+  --border: #3e3b3c;
   }
-}*/
+}
 
 body {
   background: var(--background);
