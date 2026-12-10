@@ -13,7 +13,7 @@ export const malformedResponse = http.get(
           date: "tommorow",
           startTime: "09:00",
           location: "Bucharest",
-          availability: { kind: "limited", remaining: 5 },
+          availability: { kind: "limited", remaining: null },
           fee: 0,
         },
       ],

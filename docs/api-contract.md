@@ -32,3 +32,8 @@ availability: {kind:'limited'; remaining:22}
 "isSuccess": true,
 "status": 200
 }
+
+For the remaining seats variable:
+0 - means sold out event
+null - is an invalid value that results in an invalid format error wich is displayed on the page
+missing property - means the event kind is unlimited or unknown
