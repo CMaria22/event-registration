@@ -16,7 +16,7 @@ export default function EventsRegistrationPage({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6 pb-16 sm:flex-row sm:items-center sm:pb-6">
       <EventCard event={event} colorIndex={0} mode="registering" />
-      <RegistrationForm />
+      <RegistrationForm event={event} />
     </div>
   );
 }

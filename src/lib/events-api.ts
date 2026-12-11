@@ -17,7 +17,11 @@ import {
 export class ApiError extends Error {
   readonly status: number;
 
-  constructor(status: number, message?: string) {
+  constructor(
+    status: number,
+    message?: string,
+    public body?: unknown,
+  ) {
     super(message ?? `Request failed with status ${status}`);
     this.name = "ApiError";
     this.status = status;
@@ -93,8 +97,16 @@ export async function getMyRegistrations(
 
 export async function createRegistration(registration: {
   id_event: string;
+  id_user:string;
   event_name: string;
   date: string;
+  body?: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    attendance: string;
+    notes?: string;
+  }
 }): Promise<void> {
   const response = await fetch("https://api.example.com/registrations", {
     method: "POST",
@@ -104,7 +116,15 @@ export async function createRegistration(registration: {
     body: JSON.stringify(registration),
   });
 
-  const json = await response.json();
+  const json = await response.json().catch(() => undefined);
+
+  if (!response.ok) {
+    const message =
+      (json as { error?: string } | undefined)?.error ??
+      `Request failed (${response.status})`;
+    throw new ApiError(response.status, message, json);
+  }
+
   const parsed = CreateRegistrationResponseSchema.safeParse(json);
   if (!parsed.success) {
     throw new ApiError(
@@ -116,6 +136,7 @@ export async function createRegistration(registration: {
     throw new ApiError(
       response.status,
       `${parsed.data.error} (${parsed.data.status})`,
+      json,
     );
   }
 }

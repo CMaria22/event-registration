@@ -75,17 +75,23 @@ export const handlers = [
     const body = (await request.json()) as Partial<NewRegistration>;
     const validationResult = newRegistrationSchema.safeParse(body);
 
-    if (!validationResult.success) {
-      return HttpResponse.json(
-        {
-          error: "Invalid registration data",
-          fields: validationResult.error.issues.map((i) => i.path.join(".")),
-          status: 400,
-          isSuccess: false,
-        },
-        { status: 400 },
-      );
-    }
+  if (!validationResult.success) {
+  const errors: Record<string, string> = {};
+  for (const issue of validationResult.error.issues) {
+    const key = issue.path.filter((p) => p !== "body").join(".");
+    if (!(key in errors)) errors[key] = issue.message;
+  }
+  return HttpResponse.json(
+    {
+      error: "Invalid registration data",
+      fields: Object.keys(errors),
+      errors,
+      status: 422,
+      isSuccess: false,
+    },
+    { status: 422 },
+  );
+}
 
     const data = body as NewRegistration;
     const alreadyExists = registrations.some(

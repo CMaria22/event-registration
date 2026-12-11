@@ -153,6 +153,19 @@ export const invalidJsonResponse = http.get(
     );
   },
 );
+
+export const successfulRegistrationResponse = http.post(
+  "https://api.example.com/registrations",
+  () => {
+    return HttpResponse.json(
+      {
+        status: 201,
+        isSuccess: true,
+      },
+      { status: 201 },
+    );
+  },
+);
 export const scenarios = {
   default: [],
   malformedEvents: [malformedResponse],
@@ -163,4 +176,5 @@ export const scenarios = {
   unauthorized: [unauthorizedResponse],
   unauthorizedThenOk: [unauthorizedThenOkResponse],
   unprocessable: [unprocessableRegistrationResponse],
+  successfulRegistrationResponse: [successfulRegistrationResponse],
 };

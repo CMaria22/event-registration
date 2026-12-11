@@ -5,6 +5,13 @@ export const newRegistrationSchema = z.object({
   id_user: z.string().nonempty("User ID is required"),
   event_name: z.string().nonempty("Event name is required"),
   date: z.string().nonempty("Date is required"),
+  body: z.object({
+    firstName: z.string().nonempty("First name user is required.") ,
+    lastName: z.string().nonempty("Last name is required."),
+    email: z.email().nonempty("Email is required"),
+    attendance: z.string().nonempty("Attendance is required"),
+    notes: z.string().max(100,"Notes must be maximum 100 characters long").optional()
+  }).optional(),
 });
 
 export type NewRegistration = z.infer<typeof newRegistrationSchema>;

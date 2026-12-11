@@ -1,9 +1,11 @@
 "use client";
+import { ApiError, createRegistration } from "@/lib/events-api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
+import type {Event } from "@/schemas/event"
 
 const schema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -15,7 +17,7 @@ const schema = z.object({
     .max(100, "Notes must be less than 100 characters")
     .optional(),
 });
-
+type RegistrationFormData = z.infer<typeof schema>;
 const inputClass = (hasError?: boolean) =>
   "w-full rounded-xl border bg-white px-4 py-3 text-slate-700 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-primary " +
   (hasError
@@ -25,12 +27,14 @@ const inputClass = (hasError?: boolean) =>
 const labelClass = "text-sm font-semibold text-slate-700";
 const errorClass = "text-xs text-red-600";
 
-export default function RegistrationForm() {
+export default function RegistrationForm({event}:{event :Event}) {
   const {
     register,
     handleSubmit,
+    setError,
+    setFocus,
     formState: { errors },
-  } = useForm({
+  } = useForm<RegistrationFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       firstName: "",
@@ -41,6 +45,45 @@ export default function RegistrationForm() {
     },
   });
   const [agreement, setAgreement] = useState(false);
+
+type SubmitStatus = "idle" | "success" | "expired" | "full" | "retry";
+const [status, setStatus] = useState<SubmitStatus>("idle");
+const onSubmit = async (data: RegistrationFormData) => {
+  setStatus("idle");
+  try {
+    await createRegistration({
+      id_event: event.id,
+      event_name: event.name,
+      id_user: "id-user-2",
+      date: new Date().toISOString(),
+      body: { ...data },
+    });
+    setStatus("success");
+  } catch (err) {
+     console.log(err);
+    if (err instanceof ApiError) {
+      if (err.status === 401) return setStatus("expired");
+      if (err.status === 409) return setStatus("full");
+      if (err.status === 422) {
+        const fieldErrors =
+          (err.body as { errors?: Record<string, string> })?.errors ?? {};
+        const order = [
+          "firstName",
+          "lastName",
+          "email",
+          "attendance",
+          "notes",
+        ] as const;
+        const invalid = order.filter((n) => n in fieldErrors);
+        invalid.forEach((n) =>
+          setError(n, { type: "server", message: fieldErrors[n] }),
+        );
+        if (invalid[0]) return setFocus(invalid[0]);
+      }
+    }
+    setStatus("retry"); // 500 sau network
+  }
+};
   return (
     <div className="mx-auto w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
       <span className="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-deep-violet">
@@ -54,7 +97,7 @@ export default function RegistrationForm() {
       </p>
 
       <form
-        onSubmit={handleSubmit((data) => console.log(data))}
+        onSubmit={handleSubmit((data) => onSubmit(data))}
         className="mt-6 flex flex-col gap-5"
         noValidate
       >
@@ -145,6 +188,29 @@ export default function RegistrationForm() {
             I agree to the event participation terms.
           </label>
         </div>
+        {status === "expired" && (
+          <p role="alert" className={errorClass}>
+            Your session has expired. Please sign in again.
+          </p>
+        )}
+        {status === "full" && (
+          <p role="alert" className={errorClass}>
+            Sorry, this event is full.
+          </p>
+        )}
+        {status === "retry" && (
+          <div role="alert" className={errorClass}>
+            Something went wrong. Your details are saved.
+            <button
+              type="button"
+              onClick={handleSubmit(onSubmit)}
+              className="ml-2 underline"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+        {status === "success" && <p role="status">Registration complete!</p>}
 
         <button
           type="submit"
