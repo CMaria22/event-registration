@@ -17,6 +17,7 @@ export const EventSchema = z.object({
   type: z.enum(["Workshop", "Conference", "Meetup"]),
   date: z.iso.date(),
   startTime: z.string(),
+  endTime: z.string().optional(),
   location: z.string(),
   availability: AvailabilitySchema,
   fee: z.number(),

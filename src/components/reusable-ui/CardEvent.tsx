@@ -6,6 +6,7 @@ import { formatEventDate } from "@/lib/formatters";
 interface EventCardProps {
   event: Event;
   colorIndex?: number;
+  mode?: "default" | "registering";
 }
 
 const BANNER_THEMES = [
@@ -52,15 +53,23 @@ function formatFee(fee: number) {
   return `$${fee}`;
 }
 
-export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
-  const { monthFormatted, dayFormatted } = formatEventDate(event.date);
+export function EventCard({
+  event,
+  colorIndex = 0,
+  mode = "default",
+}: EventCardProps) {
+  const isRegistering = mode === "registering";
+  const { monthFormatted, dayFormatted, weekdayFormatted, yearFormatted } =
+    formatEventDate(event.date);
   const badge = getAvailabilityBadge(event);
   const themeClass = BANNER_THEMES[colorIndex % BANNER_THEMES.length];
 
   return (
-    <article className="group flex flex-col bg-background border border-border/80 rounded-2xl p-3.5 shadow-xs hover:shadow-md hover:border-slate-300/90 transition-all">
+    <article className="group flex flex-col bg-white border border-border/80 rounded-2xl p-3.5 shadow-xs hover:shadow-md hover:border-slate-300/90 transition-all">
       <div
-        className={`relative h-40 w-full rounded-xl p-4 flex flex-col justify-end overflow-hidden ${themeClass}`}
+        className={`relative h-40 w-full rounded-xl p-4 flex-col justify-end overflow-hidden ${themeClass} ${
+          isRegistering ? "hidden sm:flex" : "flex"
+        }`}
       >
         <div
           className="absolute -right-6 -top-6 h-36 w-36 rounded-full bg-white/10 pointer-events-none"
@@ -71,7 +80,11 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
           aria-hidden="true"
         />
 
-        <div className="absolute top-3 right-3 bg-white rounded-xl px-2.5 py-1.5 text-center shadow-xs min-w-[44px]">
+        <div
+          className={`absolute top-3 right-3 bg-white rounded-xl px-2.5 py-1.5 text-center shadow-xs min-w-[44px] ${
+            isRegistering ? "hidden" : ""
+          }`}
+        >
           <span className="block text-[10px] font-bold uppercase tracking-wider text-primary leading-none">
             {monthFormatted}
           </span>
@@ -80,7 +93,11 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
           </span>
         </div>
 
-        <p className="relative z-10 max-w-[75%] text-white  uppercase leading-[1.12] tracking-tight line-clamp-3 drop-shadow-xs">
+        <p
+          className={`relative z-10 max-w-[75%] text-white  uppercase leading-[1.12] tracking-tight line-clamp-3 drop-shadow-xs ${
+            isRegistering ? "text-3xl font-extrabold" : ""
+          }`}
+        >
           {event.name}
         </p>
       </div>
@@ -91,12 +108,25 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
         </h3>
 
         <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2">
-          <span className="whitespace-nowrap">{event.startTime}</span>
-          <span>·</span>
-          <span className="truncate">{event.location}</span>
+          {isRegistering ? (
+            <span>
+              {weekdayFormatted}, {dayFormatted} {monthFormatted}{" "}
+              {yearFormatted} · {event.startTime} – {event?.endTime}
+            </span>
+          ) : (
+            <>
+              <span className="whitespace-nowrap">{event.startTime}</span>
+              <span>·</span>
+              <span className="truncate">{event.location}</span>
+            </>
+          )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 mt-3.5">
+        <div
+          className={`flex items-center justify-between gap-2 mt-3.5 ${
+            isRegistering ? "hidden" : ""
+          }`}
+        >
           <span
             data-testid="status-badge"
             className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${badge.className}`}
@@ -108,7 +138,11 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 pt-4 mt-auto">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 pt-4 mt-auto ${
+            isRegistering ? "hidden" : ""
+          }`}
+        >
           <span className="text-sm font-bold text-text whitespace-nowrap">
             {formatFee(event.fee)}
           </span>
@@ -132,6 +166,27 @@ export function EventCard({ event, colorIndex = 0 }: EventCardProps) {
             </Link>
           </div>
         </div>
+
+        {isRegistering && (
+          <dl className="hidden sm:block mt-4 border-t border-slate-200 pt-4 space-y-3 text-[15px]">
+            <div className="flex items-center justify-between">
+              <dt className="text-slate-500">Available seats</dt>
+              <dd className="font-bold text-slate-900">
+                {event.availability.kind === "limited"
+                  ? event.availability.remaining
+                  : event.availability.kind === "unlimited"
+                    ? "Unlimited"
+                    : "—"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-slate-500">Total</dt>
+              <dd className="font-bold text-slate-900">
+                {formatFee(event.fee)}
+              </dd>
+            </div>
+          </dl>
+        )}
       </div>
     </article>
   );

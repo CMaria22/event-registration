@@ -1,14 +1,22 @@
-
-export default async function EventsRegistrationPage({
+"use client";
+import RegistrationForm from "@/components/registration-page/RegistrationForm";
+import { EventCard } from "@/components/reusable-ui/CardEvent";
+import {useGetEventById} from "@/components/hooks/useGetEventById";
+import { use } from "react";
+export default function EventsRegistrationPage({
   params,
 }: {
-  params: { id: string };
-}){
-const eventId = await params.id;
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const { event, error, loading } = useGetEventById(id);
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+  if (!event) return null;
   return (
-    <>
-      <h1>Registration!</h1>
-      <h2>{eventId}</h2>
-    </>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6 pb-16 sm:flex-row sm:items-center sm:pb-6">
+      <EventCard event={event} colorIndex={0} mode="registering" />
+      <RegistrationForm />
+    </div>
   );
 }

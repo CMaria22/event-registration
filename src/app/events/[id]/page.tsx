@@ -3,11 +3,11 @@
 import { DescriptionSection } from "@/components/events-details/DescriptionSection";
 import NameHero from "@/components/events-details/NameHero";
 import { RegisterSection } from "@/components/events-details/RegisterSection";
-import { getEventById } from "@/lib/events-api";
-import { EventDetails } from "@/schemas/event";
+import { useGetEventById } from "@/components/hooks/useGetEventById";
+
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
+import { use } from "react";
 
 export default function EventPage({
   params,
@@ -16,35 +16,8 @@ export default function EventPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-
-  const [event, setEvent] = useState<EventDetails | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-     let cancelled = false;
-    const loadEvent = async () => {
-      try {
-        const res = await getEventById(id);
-        if (!cancelled) {
-          setEvent(res);
-        }
-      } catch (err) {
-        if (!cancelled) {
-        setError(
-          err instanceof Error ? err.message : "An unknown error occurred",
-        );
-      }
-      } finally {
-        if (!cancelled)
-          setLoading(false);
-      }
-    };
-    loadEvent();
-     return () => {
-       cancelled = true;
-     };
-  }, [id]);
-
+  const { event, error, loading } = useGetEventById(id);
+  
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
   if (!event) return null;
