@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import z from "zod";
 import type {Event } from "@/schemas/event"
 import {sleep } from "@/components/reusable-ui/RegisterButton"
+import { useAuth } from "@/providers/AuthProvider";
 
 const schema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -46,7 +47,7 @@ export default function RegistrationForm({event}:{event :Event}) {
     },
   });
   const [agreement, setAgreement] = useState(false);
-
+const {userId} = useAuth();
 type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry";
 const [status, setStatus] = useState<SubmitStatus>("idle");
 const onSubmit = async (data: RegistrationFormData) => {
@@ -56,7 +57,7 @@ const onSubmit = async (data: RegistrationFormData) => {
     await createRegistration({
       id_event: event.id,
       event_name: event.name,
-      id_user: "id-user-2",
+      id_user: userId? userId : "",
       date: new Date().toISOString(),
       body: { ...data },
     });

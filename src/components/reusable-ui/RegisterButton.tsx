@@ -1,6 +1,7 @@
 "use client";
 
 import { createRegistration } from "@/lib/events-api";
+import { useAuth } from "@/providers/AuthProvider";
 import { Event } from "@/schemas/event";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -27,6 +28,7 @@ export  function RegisterButton({
 
   const isRequesting = useRef(false);
   const router = useRouter();
+  const {userId} = useAuth();
 
 
 
@@ -38,7 +40,7 @@ export  function RegisterButton({
     setLoading(true);
 
     const body = {
-      id_user: "user-id-1",
+      id_user: userId? userId:"",
       id_event: event.id,
       event_name: event.name,
       date: new Date().toISOString(),

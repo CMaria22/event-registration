@@ -4,6 +4,15 @@ import { server } from "@/mocks/server";
 import { render, screen, waitFor } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
+import { AuthProvider } from "@/providers/AuthProvider";
+
+function renderCatalog(userId: string | undefined = "user-id-1") {
+  return render(
+    <AuthProvider userId={userId}>
+      <RegistrationsCatalog />
+    </AuthProvider>,
+  );
+}
 
 test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async () => {
   server.use(
@@ -34,10 +43,15 @@ test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async (
       },
     ),
   );
+  const ui = (id: string) => (
+    <AuthProvider userId={id}>
+      <RegistrationsCatalog />
+    </AuthProvider>
+  );
 
-  const { rerender } = render(<RegistrationsCatalog user_id="user-id-1" />);
+  const { rerender } = render(ui("user-id-1"));
 
-  rerender(<RegistrationsCatalog user_id="user-id-2" />);
+  rerender(ui("user-id-2"));
 
   expect(await screen.findByText(/Design Systems 101/)).toBeInTheDocument();
 
@@ -76,7 +90,7 @@ test("testing retry", async () => {
     ),
   );
 
-  render(<RegistrationsCatalog user_id="user-id-1" />);
+  renderCatalog("user-id-1");
   expect(await screen.findByText(/Loading.../)).toBeInTheDocument();
   expect(
     await screen.findByText(/Session expired — sign in again/),
@@ -90,7 +104,8 @@ test("testing retry", async () => {
 
 test("Alice is selected", async () => {
   const others = registrations.filter((reg) => reg.id_user !== "user-id-1");
-  render(<RegistrationsCatalog user_id="user-id-1" />);
+  renderCatalog("user-id-2");
+  await screen.findByText(/Design Systems 101/); 
   others.forEach((reg) => {
     expect(screen.queryByText(reg.event_name)).not.toBeInTheDocument();
   });

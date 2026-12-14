@@ -4,6 +4,7 @@ import { deleteRegistration, getMyRegistrations } from "@/lib/events-api";
 import { Registration } from "@/mocks/fixtures";
 import { ApiError } from "@/lib/events-api";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/providers/AuthProvider";
 
 type RegistrationsState =
   | { status: "idle" }
@@ -11,18 +12,15 @@ type RegistrationsState =
   | { status: "error"; message: string }
   | { status: "success"; registrations: Registration[] };
 
-export default function RegistrationsCatalog({
-  user_id,
-}: {
-  user_id?: string;
-}) {
+export default function RegistrationsCatalog() {
+  const { userId } = useAuth();
   const [status, setStatus] = useState<RegistrationsState>({ status: "idle" });
   const [errorDelete, setDeleteError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!user_id) {
+    if (!userId) {
       setStatus({
         status: "error",
         message: "This user is not authenticated!",
@@ -33,7 +31,7 @@ export default function RegistrationsCatalog({
     let cancelled = false;
     setStatus({ status: "loading" });
 
-    getMyRegistrations(user_id)
+    getMyRegistrations(userId)
       .then((registrations) => {
         if (cancelled) return;
         setStatus({ status: "success", registrations });
@@ -46,7 +44,7 @@ export default function RegistrationsCatalog({
     return () => {
       cancelled = true;
     };
-  }, [user_id, reloadKey]);
+  }, [userId, reloadKey]);
 
   const handleDelete = async (id: string) => {
     setDeleteError(null);
