@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 import type {Event } from "@/schemas/event"
+import {sleep } from "@/components/reusable-ui/RegisterButton"
 
 const schema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -46,11 +47,12 @@ export default function RegistrationForm({event}:{event :Event}) {
   });
   const [agreement, setAgreement] = useState(false);
 
-type SubmitStatus = "idle" | "success" | "expired" | "full" | "retry";
+type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry";
 const [status, setStatus] = useState<SubmitStatus>("idle");
 const onSubmit = async (data: RegistrationFormData) => {
-  setStatus("idle");
+  setStatus("loading");
   try {
+    await sleep(500);
     await createRegistration({
       id_event: event.id,
       event_name: event.name,
@@ -214,13 +216,14 @@ const onSubmit = async (data: RegistrationFormData) => {
 
         <button
           type="submit"
-          disabled={!agreement}
+          disabled={status==="loading"}
           className="w-full rounded-xl bg-deep-violet px-4 py-3.5 font-semibold text-white shadow-md transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
+          {status == "loading"? <p>Registering...</p> :
           <div className="flex items-center justify-center gap-2">
             Complete registration
             <ArrowRight />{" "}
-          </div>
+          </div>}
         </button>
 
         <p className="text-center text-xs text-slate-500">

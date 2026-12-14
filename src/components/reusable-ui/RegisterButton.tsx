@@ -14,7 +14,8 @@ interface RegisterButtonProps {
   action?: Action;
  
 }
-
+  export const sleep = (ms: number) =>
+    new Promise<void>((resolve) => setTimeout(resolve, ms));
 export  function RegisterButton({
   event,
   enabled = true, 
@@ -27,8 +28,7 @@ export  function RegisterButton({
   const isRequesting = useRef(false);
   const router = useRouter();
 
-  const sleep = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 
   const createRegistrationFunc = async () => {
     if (isRequesting.current) return;

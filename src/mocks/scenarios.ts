@@ -154,15 +154,60 @@ export const invalidJsonResponse = http.get(
   },
 );
 
-export const successfulRegistrationResponse = http.post(
+export const expiredRegistrationResponse = http.post(
   "https://api.example.com/registrations",
   () => {
     return HttpResponse.json(
       {
-        status: 201,
-        isSuccess: true,
+        status: 401,
+        isSuccess: false,
       },
-      { status: 201 },
+      { status: 401 },
+    );
+  },
+);
+export const fullEventRegistrationResponse = http.post(
+  "https://api.example.com/registrations",
+  () => {
+    return HttpResponse.json(
+      {
+        status: 409,
+        isSuccess: false,
+        message: "The event is full!"
+      },
+      { status: 409 },
+    );
+  },
+);
+
+export const fieldErrorsRegistrationResponse = http.post(
+  "https://api.example.com/registrations",
+  () => {
+        const errors = {
+          email: "Enter a valid email address.",
+        };
+
+      return HttpResponse.json(
+        {
+          error: "Invalid registration data",
+          fields: Object.keys(errors),
+          errors,
+          status: 422,
+          isSuccess: false,
+        },
+        { status: 422 },
+      );
+  },
+);
+export const networkRegistrationResponse = http.post(
+  "https://api.example.com/registrations",
+  () => {
+    return HttpResponse.json(
+      {
+        status: 500,
+        isSuccess: false,
+      },
+      { status: 500 },
     );
   },
 );
@@ -176,5 +221,8 @@ export const scenarios = {
   unauthorized: [unauthorizedResponse],
   unauthorizedThenOk: [unauthorizedThenOkResponse],
   unprocessable: [unprocessableRegistrationResponse],
-  successfulRegistrationResponse: [successfulRegistrationResponse],
+  expiredRegistrationResponse: [expiredRegistrationResponse],
+  fullEventRegistrationResponse: [fullEventRegistrationResponse],
+  fieldErrorsRegistrationResponse: [fieldErrorsRegistrationResponse],
+  networkRegistrationResponse: [networkRegistrationResponse],
 };
