@@ -16,6 +16,18 @@ import { vi } from "vitest";
 vi.mock("@/providers/AuthProvider", () => ({
   useAuth: () => ({ userId: "user-id-1" }),
 }));
+vi.mock("@/providers/RegistrationProvider", () => ({
+  useRegistrations: () => ({
+    state: { status: "success", registrations: [] },
+    reload: vi.fn(),
+    addRegistration: vi.fn(),
+    removeRegistration: vi.fn(),
+    events: {},
+    refreshEvent: vi.fn(),
+  }),
+  useLiveEvent: (event: unknown) => event,
+}));
+
 /*
 acum acea pagina e mock si nu mai apeleaza handlerele
 test("shows the server error with status", async () => {

@@ -9,7 +9,17 @@ import { vi } from "vitest";
 vi.mock("@/providers/AuthProvider", () => ({
   useAuth: () => ({ userId: "user-id-1" }),
 }));
-
+vi.mock("@/providers/RegistrationProvider", () => ({
+  useRegistrations: () => ({
+    state: { status: "success", registrations: [] },
+    reload: vi.fn(),
+    addRegistration: vi.fn(),
+    removeRegistration: vi.fn(),
+    events: {},
+    refreshEvent: vi.fn(),
+  }),
+  useLiveEvent: (event: unknown) => event,
+}));
 test("A Server Component renders", async () => {
   const page = await EventsPage();
   const html = renderToString(page);
