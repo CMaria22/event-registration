@@ -11,6 +11,11 @@ import { EventsExplorer } from "@/components/events-page/EventsExplorer";
 import { EventCatalog } from "@/components/events-page/EventCatalog";
 import { events } from "@/mocks/fixtures";
 import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
+
+vi.mock("@/providers/AuthProvider", () => ({
+  useAuth: () => ({ userId: "user-id-1" }),
+}));
 /*
 acum acea pagina e mock si nu mai apeleaza handlerele
 test("shows the server error with status", async () => {
@@ -21,6 +26,7 @@ test("shows the server error with status", async () => {
   ).toBeInTheDocument();
 });
 */
+
 
 test("shows what happens when you're registered for an event", async () => {
   server.use(eventResponse);

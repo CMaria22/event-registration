@@ -4,6 +4,11 @@ import { expect, test } from "vitest";
 import EventsPage from "../page";
 import { renderToString } from "react-dom/server";
 import { events } from "@/mocks/fixtures";
+import { vi } from "vitest";
+
+vi.mock("@/providers/AuthProvider", () => ({
+  useAuth: () => ({ userId: "user-id-1" }),
+}));
 
 test("A Server Component renders", async () => {
   const page = await EventsPage();
