@@ -112,6 +112,7 @@ export const handlers = [
       id: `reg-${registrations.length + 1}`,
       ...data,
     };
+    
     registrations.push(newRegistration);
     return HttpResponse.json(
       {

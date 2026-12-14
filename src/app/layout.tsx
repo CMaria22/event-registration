@@ -6,6 +6,7 @@ import AppHeader from "@/components/header/AppHeader";
 import BottomTabBar from "@/components/header/BottomBar";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { getCookieInfo } from "@/lib/getCookieInfo";
+import { RegistrationsProvider } from "@/providers/RegistrationProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,7 +36,11 @@ export default async function RootLayout({
       >
         <MSWProvider>
           <AppHeader />
-           <AuthProvider userId={userId}><main>{children}</main></AuthProvider>
+          <AuthProvider userId={userId}>
+            <RegistrationsProvider>
+              <main>{children}</main>
+            </RegistrationsProvider>
+          </AuthProvider>
           <BottomTabBar />
         </MSWProvider>
       </body>

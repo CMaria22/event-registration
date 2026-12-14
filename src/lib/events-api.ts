@@ -107,7 +107,7 @@ export async function createRegistration(registration: {
     attendance: string;
     notes?: string;
   }
-}): Promise<void> {
+}): Promise<Registration> {
   const response = await fetch("https://api.example.com/registrations", {
     method: "POST",
     headers: {
@@ -139,6 +139,7 @@ export async function createRegistration(registration: {
       json,
     );
   }
+  return parsed.data.data;
 }
 
 export async function deleteRegistration(id: string): Promise<DeleteResponse> {

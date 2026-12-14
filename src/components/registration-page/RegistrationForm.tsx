@@ -8,6 +8,7 @@ import z from "zod";
 import type {Event } from "@/schemas/event"
 import {sleep } from "@/components/reusable-ui/RegisterButton"
 import { useAuth } from "@/providers/AuthProvider";
+import { useRegistrations } from "@/providers/RegistrationProvider";
 
 const schema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -50,23 +51,26 @@ export default function RegistrationForm({event}:{event :Event}) {
 const {userId} = useAuth();
 type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry";
 const [status, setStatus] = useState<SubmitStatus>("idle");
+const { addRegistration, refreshEvent } = useRegistrations();
+
 const onSubmit = async (data: RegistrationFormData) => {
   setStatus("loading");
   try {
     await sleep(500);
-    await createRegistration({
+    const reg =await createRegistration({
       id_event: event.id,
       event_name: event.name,
       id_user: userId? userId : "",
       date: new Date().toISOString(),
       body: { ...data },
     });
+    addRegistration(reg);
     setStatus("success");
   } catch (err) {
      console.log(err);
     if (err instanceof ApiError) {
       if (err.status === 401) return setStatus("expired");
-      if (err.status === 409) return setStatus("full");
+      if (err.status === 409) { refreshEvent(event.id); return setStatus("full");} 
       if (err.status === 422) {
         const fieldErrors =
           (err.body as { errors?: Record<string, string> })?.errors ?? {};
@@ -81,7 +85,7 @@ const onSubmit = async (data: RegistrationFormData) => {
         invalid.forEach((n) =>
           setError(n, { type: "server", message: fieldErrors[n] }),
         );
-        if (invalid[0]) return setFocus(invalid[0]);
+        if (invalid[0]) {setStatus("idle");return setFocus(invalid[0]);}
       }
     }
     setStatus("retry"); // 500 sau network

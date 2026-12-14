@@ -1,7 +1,9 @@
+"use client";
 import Link from "next/link";
 import { Event } from "@/schemas/event";
 import { RegisterButton } from "./RegisterButton";
 import { formatEventDate } from "@/lib/formatters";
+import { useLiveEvent } from "@/providers/RegistrationProvider";
 
 interface EventCardProps {
   event: Event;
@@ -54,10 +56,11 @@ function formatFee(fee: number) {
 }
 
 export function EventCard({
-  event,
+  event:initialEvent,
   colorIndex = 0,
   mode = "default",
 }: EventCardProps) {
+  const event = useLiveEvent(initialEvent);
   const isRegistering = mode === "registering";
   const { monthFormatted, dayFormatted, weekdayFormatted, yearFormatted } =
     formatEventDate(event.date);
