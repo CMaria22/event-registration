@@ -174,7 +174,10 @@ export function EventCard({
           <dl className="hidden sm:block mt-4 border-t border-slate-200 pt-4 space-y-3 text-[15px]">
             <div className="flex items-center justify-between">
               <dt className="text-slate-500">Available seats</dt>
-              <dd className="font-bold text-slate-900">
+              <dd
+                data-testid="available-seats"
+                className="font-bold text-slate-900"
+              >
                 {event.availability.kind === "limited"
                   ? event.availability.remaining
                   : event.availability.kind === "unlimited"

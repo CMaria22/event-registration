@@ -171,6 +171,19 @@ const onSubmit = async (data: RegistrationFormData) => {
             <option value="In-Person">In person</option>
           </select>
         </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="notes" className={labelClass}>
+            Notes
+          </label>
+          <textarea
+            id="notes"
+            {...register("notes")}
+            rows={4}
+            placeholder="Anything we should know? (optional)"
+            className={inputClass(!!errors.notes)}
+          />
+          {errors.notes && <p className={errorClass}>{errors.notes.message}</p>}
+        </div>
         <div>
           <div className="flex items-center gap-3">
             <input
@@ -191,7 +204,6 @@ const onSubmit = async (data: RegistrationFormData) => {
           )}
         </div>
 
-        
         {status === "expired" && (
           <p role="alert" className={errorClass}>
             Your session has expired. Please sign in again.
