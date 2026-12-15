@@ -105,6 +105,7 @@ export async function createRegistration(registration: {
     lastName: string;
     email: string;
     attendance: string;
+    agreed: boolean;
     notes?: string;
   }
 }): Promise<Registration> {

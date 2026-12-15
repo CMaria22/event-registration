@@ -101,7 +101,7 @@ export const handlers = [
     if (alreadyExists) {
       return HttpResponse.json(
         {
-          error: "User already registered for this event",
+          error: "Sold out event",
           status: 409,
           isSuccess: false,
         },

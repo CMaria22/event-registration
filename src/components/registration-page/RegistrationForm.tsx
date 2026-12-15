@@ -15,6 +15,9 @@ const schema = z.object({
   lastName: z.string().min(1, "Last name is required"),
   email: z.string().email("Invalid email address"),
   attendance: z.enum(["Online", "In-Person"]),
+  agreed: z.boolean().refine((val) => val === true, {
+    message: "You need to agree the terms and conditions",
+  }),
   notes: z
     .string()
     .max(100, "Notes must be less than 100 characters")
@@ -79,6 +82,7 @@ const onSubmit = async (data: RegistrationFormData) => {
           "lastName",
           "email",
           "attendance",
+          "agreed",
           "notes",
         ] as const;
         const invalid = order.filter((n) => n in fieldErrors);
@@ -167,34 +171,27 @@ const onSubmit = async (data: RegistrationFormData) => {
             <option value="In-Person">In person</option>
           </select>
         </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="notes" className={labelClass}>
-            Additional notes (optional)
-          </label>
-          <textarea
-            id="notes"
-            {...register("notes")}
-            placeholder="Accessibility needs, questions..."
-            rows={3}
-            className={inputClass(!!errors.notes)}
-          />
-          {errors.notes && <p className={errorClass}>{errors.notes.message}</p>}
+        <div>
+          <div className="flex items-center gap-3">
+            <input
+              id="agreed"
+              {...register("agreed")}
+              type="checkbox"
+              name="agreed"
+              checked={agreement}
+              onChange={(e) => setAgreement(e.target.checked)}
+              className="h-4 w-4 accent-deep-violet"
+            />
+            <label htmlFor="agreed" className="text-sm text-slate-700">
+              I agree to the event participation terms.
+            </label>
+          </div>
+          {errors.agreed && (
+            <p className={errorClass}>{errors.agreed.message}</p>
+          )}
         </div>
 
-        <div className="flex items-center gap-3">
-          <input
-            id="agreement"
-            type="checkbox"
-            name="agreement"
-            checked={agreement}
-            onChange={(e) => setAgreement(e.target.checked)}
-            className="h-4 w-4 accent-deep-violet"
-          />
-          <label htmlFor="agreement" className="text-sm text-slate-700">
-            I agree to the event participation terms.
-          </label>
-        </div>
+        
         {status === "expired" && (
           <p role="alert" className={errorClass}>
             Your session has expired. Please sign in again.
@@ -221,14 +218,17 @@ const onSubmit = async (data: RegistrationFormData) => {
 
         <button
           type="submit"
-          disabled={status==="loading"}
+          disabled={status === "loading"}
           className="w-full rounded-xl bg-deep-violet px-4 py-3.5 font-semibold text-white shadow-md transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {status == "loading"? <p>Registering...</p> :
-          <div className="flex items-center justify-center gap-2">
-            Complete registration
-            <ArrowRight />{" "}
-          </div>}
+          {status == "loading" ? (
+            <p>Registering...</p>
+          ) : (
+            <div className="flex items-center justify-center gap-2">
+              Complete registration
+              <ArrowRight />{" "}
+            </div>
+          )}
         </button>
 
         <p className="text-center text-xs text-slate-500">
