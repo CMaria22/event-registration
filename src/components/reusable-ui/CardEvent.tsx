@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Event } from "@/schemas/event";
 import { RegisterButton } from "./RegisterButton";
-import { formatEventDate } from "@/lib/formatters";
+import { BANNER_THEMES, formatEventDate } from "@/lib/formatters";
 import { useLiveEvent } from "@/providers/RegistrationProvider";
 
 interface EventCardProps {
@@ -11,12 +11,6 @@ interface EventCardProps {
   mode?: "default" | "registering";
 }
 
-const BANNER_THEMES = [
-  "bg-gradient-to-br from-[#4738C8] via-[#7A5AF8] to-[#A678F9]", // purple
-  "bg-gradient-to-br from-[#23649E] via-[#4CA0C2] to-[#87D6DF]", // blue
-  "bg-gradient-to-br from-[#8F4158] via-[#C77378] to-[#F7B69B]", // coral
-  "bg-gradient-to-br from-[#1C646B] via-[#49A59B] to-[#8EDEC2]", // teal
-];
 
 function getAvailabilityBadge(event: Event) {
   switch (event.availability.kind) {

@@ -3,21 +3,34 @@
 import { deleteRegistration, getMyRegistrations } from "@/lib/events-api";
 import { Registration } from "@/mocks/fixtures";
 import { ApiError } from "@/lib/events-api";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
+import { RegistrationCard } from "./RegistrationCard";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Box from "@mui/material/Box";
+import Modal, { ModalState } from "../reusable-ui/Modal";
+import { sleep } from "../reusable-ui/RegisterButton";
 
 type RegistrationsState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "success"; registrations: Registration[] };
+type TabValue = "upcoming" | "past";
 
 export default function RegistrationsCatalog() {
   const { userId } = useAuth();
   const [status, setStatus] = useState<RegistrationsState>({ status: "idle" });
   const [errorDelete, setDeleteError] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [tab, setTab] = useState<TabValue>("upcoming");
+  const [state, setState] = useState<ModalState>({
+    isOpen: false,
+    id: "",
+    event_name: "",
+  });
 
   useEffect(() => {
     if (!userId) {
@@ -48,8 +61,9 @@ export default function RegistrationsCatalog() {
 
   const handleDelete = async (id: string) => {
     setDeleteError(null);
-    setDeletingId(id);
+    setDeletingId(true);
     try {
+      await sleep(2000)
       await deleteRegistration(id);
       setStatus((prev) =>
         prev.status === "success"
@@ -64,9 +78,21 @@ export default function RegistrationsCatalog() {
         err instanceof ApiError ? err.message : "Could not delete registration",
       );
     } finally {
-      setDeletingId(null);
+      setDeletingId(false);
     }
   };
+
+  const { upcoming, past } = useMemo(() => {
+    if (status.status !== "success") return { upcoming: [], past: [] };
+    const today = new Date().toISOString().slice(0, 10);
+    const sorted = [...status.registrations].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    );
+    return {
+      upcoming: sorted.filter((r) => r.date >= today),
+      past: sorted.filter((r) => r.date < today).reverse(),
+    };
+  }, [status]);
 
   if (status.status === "loading") return <p>Loading...</p>;
 
@@ -80,27 +106,82 @@ export default function RegistrationsCatalog() {
 
   if (status.status === "success" && status.registrations.length === 0)
     return <p>No registrations found.</p>;
+  const visible = tab === "upcoming" ? upcoming : past;
   return (
-    <>
-      <ul>
-        {status.status === "success" &&
-          status.registrations.map((registration) => (
-            <li key={registration.id}>
-              Event ID: {registration.id_event}, User ID: {registration.id_user}
-              , Event Name: {registration.event_name}, Date: {registration.date}
-              <button
-                onClick={async () => {
-                  await handleDelete(registration.id);
-                }}
-                disabled={deletingId === registration.id}
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        {errorDelete && <p>Error: {errorDelete}</p>}
-        {deletingId && <p>Deleting registration with ID: {deletingId}...</p>}
-      </ul>
-    </>
+    <Box sx={{ width: "100%" }}>
+      <Tabs
+        value={tab}
+        onChange={(_, newValue: TabValue) => setTab(newValue)}
+        aria-label="Registrations"
+        sx={{
+          "& .MuiTab-root": {
+            textTransform: "none",
+            fontWeight: 600,
+            fontSize: 15,
+          },
+          "& .MuiTab-root.Mui-selected": { color: "#6338F5" },
+          "& .MuiTabs-indicator": { backgroundColor: "#6338F5" },
+        }}
+      >
+        <Tab
+          value="upcoming"
+          label={`Upcoming ${upcoming.length}`}
+          id="tab-upcoming"
+          aria-controls="panel-registrations"
+        />
+        <Tab
+          value="past"
+          label={`Past ${past.length}`}
+          id="tab-past"
+          aria-controls="panel-registrations"
+        />
+      </Tabs>
+
+      <div
+        role="tabpanel"
+        id="panel-registrations"
+        aria-labelledby={`tab-${tab}`}
+        className="mt-6 flex flex-col gap-4"
+      >
+        {visible.length === 0 ? (
+          <p>
+            {tab === "upcoming"
+              ? "No upcoming registrations."
+              : "No past registrations."}
+          </p>
+        ) : (
+          visible.map((registration, index) => (
+            <RegistrationCard
+              key={registration.id}
+              registration={registration}
+              colorIndex={index}
+              onCancel={() =>
+                setState({
+                  isOpen: true,
+                  id: registration.id,
+                  event_name: registration.event_name,
+                })
+              }
+            />
+          ))
+        )}
+        <Modal
+          isOpen={state.isOpen}
+          onCancel={() => {
+            setState({ isOpen: false, id: "", event_name: "" });
+          }}
+          onClose={async () => {
+            await handleDelete(state.id);
+            setState({ isOpen: false, id: "", event_name: "" });
+          }}
+          loading={deletingId}
+          title={"Cancel this registration?"}
+          description={`You will lose your reserved seat for ${state.event_name}`}
+          labelledBy="remove-registration-modal"
+        />
+
+        {errorDelete && <p role="alert">Error: {errorDelete}</p>}
+      </div>
+    </Box>
   );
 }

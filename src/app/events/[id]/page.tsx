@@ -25,7 +25,7 @@ export default function EventPage({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6 pb-16 sm: pb-6">
       <button
-        onClick={() => router.push("/events")}
+        onClick={() => router.back()}
         className="inline-flex items-center gap-2 self-start px-4 py-2 text-sm font-medium text-slate-500 hover:text-deep-violet"
       >
         <ArrowLeft className="h-4 w-4" />
