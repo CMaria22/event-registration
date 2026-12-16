@@ -1,7 +1,7 @@
 import RegistrationsCatalog from "@/components/registrations-page/RegistrationsCatalog";
 import { registrations } from "@/mocks/fixtures";
 import { server } from "@/mocks/server";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { AuthProvider } from "@/providers/AuthProvider";
@@ -12,6 +12,32 @@ function renderCatalog(userId: string | undefined = "user-id-1") {
       <RegistrationsCatalog />
     </AuthProvider>,
   );
+}
+const TABS = ["Upcoming", "Past"] as const;
+async function openTab(name: (typeof TABS)[number]) {
+  const tab = await screen.findByRole("tab", {
+    name: new RegExp(`^${name}`, "i"),
+  });
+  fireEvent.click(tab);
+}
+
+
+async function findInAnyTab(text: string | RegExp) {
+  for (const name of TABS) {
+    await openTab(name);
+    const found = screen.queryByRole("heading", { name: text });
+    if (found) return found;
+  }
+  throw new Error(`"${text}" was not found in any tab`);
+}
+
+async function expectNotInAnyTab(text: string | RegExp) {
+  for (const name of TABS) {
+    await openTab(name);
+    expect(
+      screen.queryByRole("heading", { name: text }),
+    ).not.toBeInTheDocument();
+  }
 }
 
 test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async () => {
@@ -53,15 +79,13 @@ test("Alice's stale 700ms response does not overwrite Bob's 100ms list", async (
 
   rerender(ui("user-id-2"));
 
-  expect(await screen.findByText(/Design Systems 101/)).toBeInTheDocument();
+  await findInAnyTab(/Design Systems 101/);
 
   await new Promise((resolve) => setTimeout(resolve, 750));
 
-  await waitFor(() => {
-    expect(screen.getByText(/Design Systems 101/)).toBeInTheDocument();
-    expect(screen.queryByText(/Product Design Sprint/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/React Patterns Lab/)).not.toBeInTheDocument();
-  });
+    await findInAnyTab(/Design Systems 101/);
+    await expectNotInAnyTab(/Product Design Sprint/);
+    await expectNotInAnyTab(/React Patterns Lab/);
 });
 
 test("testing retry", async () => {
@@ -103,10 +127,13 @@ test("testing retry", async () => {
 });
 
 test("Alice is selected", async () => {
-  const others = registrations.filter((reg) => reg.id_user !== "user-id-1");
+  const mine = registrations.filter((r) => r.id_user === "user-id-2");
+  const others = registrations.filter((reg) => reg.id_user !== "user-id-2");
   renderCatalog("user-id-2");
-  await screen.findByText(/Design Systems 101/); 
-  others.forEach((reg) => {
-    expect(screen.queryByText(reg.event_name)).not.toBeInTheDocument();
-  });
+  for (const reg of mine) {
+    await findInAnyTab(reg.event_name);
+  }
+  for (const reg of others) {
+    await expectNotInAnyTab(reg.event_name);
+  }
 });

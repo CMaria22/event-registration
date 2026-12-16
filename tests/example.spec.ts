@@ -1,6 +1,31 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 import { registrations } from "@/mocks/fixtures";
 
+
+
+const TABS = ["Upcoming", "Past"] as const;
+
+async function openTab(page: Page, name: (typeof TABS)[number]) {
+  await page.getByRole("tab", { name: new RegExp(`^${name}`, "i") }).click();
+}
+
+async function expectVisibleInAnyTab(page: Page, text: string | RegExp) {
+  for (const name of TABS) {
+    await openTab(page, name);
+    const heading = page.getByRole("heading", { name: text });
+    if (await heading.isVisible()) {
+      return;
+    }
+  }
+  throw new Error(`"${text}" was not visible in any tab`);
+}
+
+async function expectNotInAnyTab(page: Page, text: string | RegExp) {
+  for (const name of TABS) {
+    await openTab(page, name);
+    await expect(page.getByRole("heading", { name: text })).toHaveCount(0);
+  }
+}
 test("has h2 Events", async ({ page }) => {
   await page.goto("/events");
 
@@ -12,7 +37,6 @@ test("has h2 Events", async ({ page }) => {
     page.getByRole("heading", { name: "Product Design Sprint" }),
   ).toBeVisible();
 });
-
 test("alice page contains alice's events", async ({ page }) => {
   await page.route("https://api.example.com/registrations/user-id-1", (route) =>
     route.fulfill({
@@ -25,13 +49,19 @@ test("alice page contains alice's events", async ({ page }) => {
       }),
     }),
   );
+
   await page.goto("/my-registration");
-  await page.click('button:has-text("Alice")');
-  const alicereg = registrations.filter((r) => r.id_user === "user-id-1");
-  for (const r of alicereg) {
-    await expect(
-      page.getByRole("listitem").filter({ hasText: `${r.event_name}` }),
-    ).toBeVisible();
+  await page.getByRole("button", { name: /Alice/i }).click();
+
+  const aliceRegs = registrations.filter((r) => r.id_user === "user-id-1");
+  const otherRegs = registrations.filter((r) => r.id_user !== "user-id-1");
+
+  for (const r of aliceRegs) {
+    await expectVisibleInAnyTab(page, r.event_name);
+  }
+
+  for (const r of otherRegs) {
+    await expectNotInAnyTab(page, r.event_name);
   }
 });
 test("401 handling response", async ({ page }) => {
