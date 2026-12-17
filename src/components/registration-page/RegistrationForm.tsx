@@ -63,6 +63,7 @@ const onSubmit = async (data: RegistrationFormData) => {
     const reg =await createRegistration({
       id_event: event.id,
       event_name: event.name,
+      event_date:event.date,
       id_user: userId? userId : "",
       date: new Date().toISOString(),
       body: { ...data },
