@@ -1,4 +1,5 @@
 import { Event, EventDetails } from "@/schemas/event";
+import { Registration } from "@/schemas/registration";
 
 export const events: Event[] = [
   {
@@ -118,13 +119,7 @@ export const eventDetails: EventDetails[] = [
   },
 ];
 
-export type Registration = {
-  id: string;
-  event_name: string;
-  id_event: string;
-  id_user: string;
-  date: string;
-};
+
 
 export type User = {
   id: string;
@@ -143,24 +138,28 @@ export const users: User[] = [
 ];
 
 export const registrations: Registration[] = [
+  /*
   {
     id: "reg-1",
     id_event: "evt-001",
     event_name: "Product Design Sprint",
+    event_date: "2026-11-28",
     id_user: "user-id-1",
     date: "2026-11-02",
-  },
+  },*/
   {
     id: "reg-2",
     id_event: "evt-002",
     event_name: "React Patterns Lab",
+    event_date: "2027-01-12",
     id_user: "user-id-1",
     date: "2026-11-05",
   },
   {
     id: "reg-3",
     id_event: "evt-003",
-    event_name: "Design Systems 101",
+    event_name:"Design Systems 101",
+    event_date:"2027-01-18",
     id_user: "user-id-2",
     date: "2026-11-08",
   },

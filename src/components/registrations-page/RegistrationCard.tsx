@@ -13,10 +13,10 @@ export function RegistrationCard({
   colorIndex = 0,
   onCancel,
 }: RegistrationCardProps) {
-  const { id_event, event_name, date } = registration;
+  const { id_event, event_name, event_date } = registration;
   const themeClass = BANNER_THEMES[colorIndex % BANNER_THEMES.length];
   const { weekdayFormatted, dayFormatted, monthFormatted, yearFormatted } =
-    formatEventDate(date);
+    formatEventDate(event_date);
 
   const dateLabel = `${weekdayFormatted}, ${dayFormatted} ${monthFormatted} ${yearFormatted}`;
 
@@ -48,7 +48,7 @@ export function RegistrationCard({
           {event_name}
         </h3>
 
-        <time dateTime={date} className="text-sm text-slate-500">
+        <time dateTime={event_date} className="text-sm text-slate-500">
           {dateLabel}
         </time>
 

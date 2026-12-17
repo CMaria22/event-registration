@@ -8,9 +8,9 @@ import {
   useState,
 } from "react";
 import { getMyRegistrations, getEventById } from "@/lib/events-api";
-import type { Registration } from "@/mocks/fixtures";
 import type { Event } from "@/schemas/event";
 import { useAuth } from "@/providers/AuthProvider";
+import { Registration } from "@/schemas/registration";
 
 type RegistrationsState =
   | { status: "idle" }

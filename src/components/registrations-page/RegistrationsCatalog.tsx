@@ -1,7 +1,6 @@
 "use client";
 
 import { deleteRegistration, getMyRegistrations } from "@/lib/events-api";
-import { Registration } from "@/mocks/fixtures";
 import { ApiError } from "@/lib/events-api";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
@@ -11,6 +10,7 @@ import Tab from "@mui/material/Tab";
 import Box from "@mui/material/Box";
 import Modal, { ModalState } from "../reusable-ui/Modal";
 import { sleep } from "../reusable-ui/RegisterButton";
+import { Registration } from "@/schemas/registration";
 
 type RegistrationsState =
   | { status: "idle" }
@@ -86,11 +86,11 @@ export default function RegistrationsCatalog() {
     if (status.status !== "success") return { upcoming: [], past: [] };
     const today = new Date().toISOString().slice(0, 10);
     const sorted = [...status.registrations].sort((a, b) =>
-      a.date.localeCompare(b.date),
+      a.event_date.localeCompare(b.event_date),
     );
     return {
-      upcoming: sorted.filter((r) => r.date >= today),
-      past: sorted.filter((r) => r.date < today).reverse(),
+      upcoming: sorted.filter((r) => r.event_date >= today),
+      past: sorted.filter((r) => r.event_date < today).reverse(),
     };
   }, [status]);
 

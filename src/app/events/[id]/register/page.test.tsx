@@ -229,6 +229,7 @@ test("Use only keyboard", async () => {
       id: "reg-1",
       id_event: testEventDetails.id,
       event_name: testEventDetails.name,
+      event_date: testEventDetails.date,
       id_user: "user-id-1",
       date: new Date().toISOString(),
       body: {

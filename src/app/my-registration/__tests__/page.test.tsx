@@ -137,3 +137,15 @@ test("Alice is selected", async () => {
     await expectNotInAnyTab(reg.event_name);
   }
 });
+
+test("Alice registers to Product Design Sprint", async ()=>{
+    server.use(
+      http.post(
+        "https://api.example.com/registrations",
+        async () => {
+          return HttpResponse.json({ isSuccess: true, status: 200, data: [] });
+        },
+        { once: true },
+      ),
+    );
+});

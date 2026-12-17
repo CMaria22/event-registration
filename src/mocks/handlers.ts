@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw/http";
-import { eventDetails, events, Registration, registrations } from "./fixtures";
+import { eventDetails, events, registrations } from "./fixtures";
 import { NewRegistration, newRegistrationSchema } from "@/schemas/api";
+import { Registration } from "@/schemas/registration";
 
 export const handlers = [
   http.get("https://api.example.com/events", ({ request }) => {

@@ -43,6 +43,7 @@ export  function RegisterButton({
       id_user: userId? userId:"",
       id_event: event.id,
       event_name: event.name,
+      event_date: event.date,
       date: new Date().toISOString(),
     };
 

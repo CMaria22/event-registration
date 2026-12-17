@@ -99,6 +99,7 @@ export async function createRegistration(registration: {
   id_event: string;
   id_user:string;
   event_name: string;
+  event_date:string;
   date: string;
   body?: {
     firstName: string;
