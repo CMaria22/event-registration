@@ -1,4 +1,7 @@
 import { http, HttpResponse } from "msw/http";
+import { state } from "./mockState";
+import { Registration } from "@/schemas/registration";
+import { NewRegistration, newRegistrationSchema } from "@/schemas/api";
 //malformed event
 export const malformedResponse = http.get(
   "https://api.example.com/events",
@@ -209,6 +212,41 @@ export const networkRegistrationResponse = http.post(
       },
       { status: 500 },
     );
+  },
+);
+
+export const registrationHandlerTest = http.post(
+  "https://api.example.com/registrations",
+  async ({ request }) => {
+    const body = (await request.json()) as Partial<NewRegistration>;
+    const validationResult = newRegistrationSchema.safeParse(body);
+
+    if (!validationResult.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of validationResult.error.issues) {
+        const key = issue.path.filter((p) => p !== "body").join(".");
+        if (!(key in errors)) errors[key] = issue.message;
+      }
+      return HttpResponse.json(
+        {
+          error: "Invalid registration data",
+          fields: Object.keys(errors),
+          errors,
+          status: 422,
+          isSuccess: false,
+        },
+        { status: 422 },
+      );
+    }
+
+    const registration = {
+      id: `reg-${state.registrations.length + 1}`,
+      ...validationResult.data,
+    } as Registration;
+
+    state.registrations.push(registration);
+
+    return HttpResponse.json(registration, { status: 201 });
   },
 );
 export const scenarios = {

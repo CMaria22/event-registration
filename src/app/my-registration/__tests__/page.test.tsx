@@ -3,8 +3,10 @@ import { registrations } from "@/mocks/fixtures";
 import { server } from "@/mocks/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
-import { expect, test } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { registrationHandlerTest } from "@/mocks/scenarios";
+import { resetMockState, state } from "@/mocks/mockState";
 
 function renderCatalog(userId: string | undefined = "user-id-1") {
   return render(
@@ -137,15 +139,32 @@ test("Alice is selected", async () => {
     await expectNotInAnyTab(reg.event_name);
   }
 });
-
+beforeEach(() => {
+  resetMockState();
+});
 test("Alice registers to Product Design Sprint", async ()=>{
-    server.use(
-      http.post(
-        "https://api.example.com/registrations",
-        async () => {
-          return HttpResponse.json({ isSuccess: true, status: 200, data: [] });
-        },
-        { once: true },
-      ),
-    );
+    server.use(registrationHandlerTest);
+    renderCatalog("user-id-1");
+    expectNotInAnyTab("Product Design Sprint");
+      const res = await fetch("https://api.example.com/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id_event: "evt-001",
+          event_name: "Product Design Sprint",
+          event_date: "2026-11-28",
+          id_user: "user-id-1",
+          date: "2026-12-17",
+        }),
+      });
+
+      expect(res.status).toBe(201);
+      expect(
+        state.registrations.filter((r) => r.id_user === "user-id-1"),
+      ).toHaveLength(2);
+      findInAnyTab("Product Design Sprint");
+      findInAnyTab("React Patterns Lab");
+      expectNotInAnyTab("Design Systems 101");
+      expectNotInAnyTab("Frontend Testing Clinic");
+
 });
