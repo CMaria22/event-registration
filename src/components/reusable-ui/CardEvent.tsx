@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Event } from "@/schemas/event";
 import { RegisterButton } from "./RegisterButton";
-import { BANNER_THEMES, formatEventDate } from "@/lib/formatters";
+import { BANNER_THEMES, formatEventDate, formatFee, getAvailabilityBadge } from "@/lib/formatters";
 import { useLiveEvent } from "@/providers/RegistrationProvider";
 
 interface EventCardProps {
@@ -12,42 +12,6 @@ interface EventCardProps {
 }
 
 
-function getAvailabilityBadge(event: Event) {
-  switch (event.availability.kind) {
-    case "unlimited":
-      return {
-        label: "Unlimited seats",
-        className: "bg-[#EDE9FE] text-deep-violet",
-      };
-    case "unknown":
-      return {
-        label: "Availability unavailable",
-        className: "bg-[#EDE9FE] text-deep-violet",
-      };
-    case "limited":
-      if (event.availability.remaining === 0) {
-        return {
-          label: "Sold out",
-          className: "bg-[#FEE2E2] text-danger",
-        };
-      } else {
-        return {
-          label: `${event.availability.remaining} ${event.availability.remaining === 1 ? "spot" : "spots"} left`,
-          className: "bg-[#DCF5E7] text-success",
-        };
-      }
-    default:
-      const _exhaustiveCheck: never = event.availability;
-      throw new Error(
-        `Unhandled availability: ${JSON.stringify(_exhaustiveCheck)}`,
-      );
-  }
-}
-
-function formatFee(fee: number) {
-  if (fee === 0) return "Free";
-  return `$${fee}`;
-}
 
 export function EventCard({
   event:initialEvent,
@@ -58,7 +22,7 @@ export function EventCard({
   const isRegistering = mode === "registering";
   const { monthFormatted, dayFormatted, weekdayFormatted, yearFormatted } =
     formatEventDate(event.date);
-  const badge = getAvailabilityBadge(event);
+  const badge = getAvailabilityBadge(event.availability);
   const themeClass = BANNER_THEMES[colorIndex % BANNER_THEMES.length];
 
   return (
