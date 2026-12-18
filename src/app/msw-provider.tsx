@@ -1,19 +1,31 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-//we don't want to import the worker on the server, so we use dynamic import with ssr: false
+import { useEffect, useState } from "react";
+
 const MSWInit = dynamic(() => import("./msw-init"), { ssr: false });
 
-const mockingEnabled =
-  process.env.NODE_ENV === "development" &&
-  process.env.NEXT_PUBLIC_API_MOCKING !== "disabled";
+const isDev = process.env.NODE_ENV === "development";
+const envEnabled = isDev && process.env.NEXT_PUBLIC_API_MOCKING !== "disabled";
+
 export function MSWProvider({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(!mockingEnabled);
+
+  const [startWorker, setStartWorker] = useState(envEnabled);
+  const [ready, setReady] = useState(!envEnabled);
+
+  useEffect(() => {
+    if (
+      isDev &&
+      !startWorker &&
+      localStorage.getItem("api-mocking") === "enabled"
+    ) {
+      setStartWorker(true);
+    }
+  }, [startWorker]);
 
   return (
     <>
-      {mockingEnabled && <MSWInit onReady={() => setReady(true)} />}
+      {startWorker && <MSWInit onReady={() => setReady(true)} />}
       {ready ? children : null}
     </>
   );

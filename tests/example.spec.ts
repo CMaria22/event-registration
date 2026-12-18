@@ -341,16 +341,17 @@ test("unlimited vs unknown", async ({ page }) => {
       }),
   );
   await page.goto("/events");
-  const button = page.locator("button", { hasText: "Search" });
-  await button.click();
-  const card1 = page.locator("article").first();
-  const card2 = page.locator("article").nth(1);
-  const status1 = await card1.getByTestId("status-badge").innerText();
-  const status2 = await card2.getByTestId("status-badge").innerText();
-  await expect(status1).toBe("Unlimited seats");
-  await expect(status2).toBe("Availability unavailable");
-  await expect(status1).not.toBe("0");
-  await expect(status2).not.toBe("0");
+  await page.getByRole("button", { name: "Search" }).click();
+
+  const cards = page.locator("article");
+  await expect(cards).toHaveCount(2);
+
+  await expect(cards.nth(0).getByTestId("status-badge")).toHaveText(
+    "Unlimited seats",
+  );
+  await expect(cards.nth(1).getByTestId("status-badge")).toHaveText(
+    "Availability unavailable",
+  );
 });
 
 test("Invalid response shape", async ({ page }) => {

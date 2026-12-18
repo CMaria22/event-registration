@@ -102,15 +102,15 @@ export const handlers = [
     if (alreadyExists) {
       return HttpResponse.json(
         {
-          error: "Sold out event",
-          status: 409,
+          error: "Already registered",
+          status: 400,
           isSuccess: false,
         },
-        { status: 409 },
+        { status: 400 },
       );
     }
     const newRegistration: Registration = {
-      id: `reg-${registrations.length + 1}`,
+      id: `regi-${registrations.length + 1}`,
       ...data,
     };
     
