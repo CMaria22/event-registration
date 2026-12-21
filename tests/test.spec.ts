@@ -15,9 +15,6 @@ test("user authenticates as bob, adds an event and deletes it after", async ({
   ).toBeVisible();
 
   await page.goto("/events", { waitUntil: "networkidle" });
-  const card = page
-    .locator("article")
-    .filter({ hasText: "React Patterns Lab" });
 
   const registerButton = page
     .locator("article")
@@ -50,3 +47,56 @@ await deleteButton.click();
   ).toBeHidden();
 
 });
+
+
+test("non authenticated user tries to register an event", async ({ page }) => {
+  await page.goto("/events", { waitUntil: "networkidle" });
+
+  const card = page
+    .locator("article")
+    .filter({ hasText: "Product Design Sprint" });
+  await card.getByRole("link", { name: "View details" }).click();
+
+  const registerButton = page.getByRole("button", { name: "Register now" });
+  await expect(registerButton).toBeVisible();
+  await registerButton.click();
+
+  await page.getByLabel("First name").fill("ana");
+  await page.getByLabel("Last name").fill("example");
+  await page.getByLabel("Email").fill("ana@example.com");
+  await page.getByLabel("I agree to the event participation terms.").click();
+  await page.getByRole("button", { name: "Complete registration" }).click();
+
+  await expect(
+    page.getByText("Your session has expired. Please sign in again."),
+  ).toBeVisible();
+});
+
+test("A user browses or filters events, opens the details and completes the form successfully", async ({page})=>{
+  await page.goto("/my-registration", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Bob" }).click();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "Design Systems 101" }),
+  ).toBeVisible();
+  await page.goto("/events", { waitUntil: "networkidle" });
+  await page.getByLabel("Date").selectOption("year");
+    const myCard = page
+      .locator("article")
+      .filter({ hasText: "Product Design Sprint" });
+
+    await myCard.getByRole("link", { name: "View details" }).click();
+    const registerButton = page.getByRole("button", { name: "Register now" });
+    await expect(registerButton).toBeVisible();
+    await registerButton.click();
+
+    await page.getByLabel("First name").fill("ana");
+    await page.getByLabel("Last name").fill("example");
+    await page.getByLabel("Email").fill("ana@example.com");
+    await page.getByLabel("I agree to the event participation terms.").check();
+    await page.getByRole("button", { name: "Complete registration" }).click();
+     await expect(page.getByText("Registration complete!")).toBeVisible();
+
+  
+}
+);
+//Your session has expired. Please sign in again.

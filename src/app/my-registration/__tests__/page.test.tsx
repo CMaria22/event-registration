@@ -11,7 +11,7 @@ import { resetMockState, state } from "@/mocks/mockState";
 function renderCatalog(userId: string | undefined = "user-id-1") {
   return render(
     <AuthProvider userId={userId}>
-      <RegistrationsCatalog />
+        <RegistrationsCatalog />
     </AuthProvider>,
   );
 }
@@ -142,29 +142,44 @@ test("Alice is selected", async () => {
 beforeEach(() => {
   resetMockState();
 });
-test("Alice registers to Product Design Sprint", async ()=>{
-    server.use(registrationHandlerTest);
-    renderCatalog("user-id-1");
-    expectNotInAnyTab("Product Design Sprint");
-      const res = await fetch("https://api.example.com/registrations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id_event: "evt-001",
-          event_name: "Product Design Sprint",
-          event_date: "2026-11-28",
-          id_user: "user-id-1",
-          date: "2026-12-17",
-        }),
-      });
+test("Alice registers to Product Design Sprint", async () => {
+   server.use(
+     registrationHandlerTest,
+     http.get("https://api.example.com/registrations/:id", ({ params }) =>
+       HttpResponse.json({
+         isSuccess: true,
+         status: 200,
+         data: state.registrations.filter((r) => r.id_user === params.id),
+       }),
+     ),
+   );
 
-      expect(res.status).toBe(201);
-      expect(
-        state.registrations.filter((r) => r.id_user === "user-id-1"),
-      ).toHaveLength(2);
-      findInAnyTab("Product Design Sprint");
-      findInAnyTab("React Patterns Lab");
-      expectNotInAnyTab("Design Systems 101");
-      expectNotInAnyTab("Frontend Testing Clinic");
+  const { unmount } = renderCatalog("user-id-1");
+  await findInAnyTab("React Patterns Lab"); 
+  await expectNotInAnyTab("Product Design Sprint");
+  unmount(); 
 
+  const res = await fetch("https://api.example.com/registrations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id_event: "evt-001",
+      event_name: "Product Design Sprint",
+      event_date: "2026-11-28",
+      id_user: "user-id-1",
+      date: "2026-12-17",
+    }),
+  });
+ 
+
+  expect(res.status).toBe(201);
+  expect(
+    state.registrations.filter((r) => r.id_user === "user-id-1"),
+  ).toHaveLength(2);
+
+  renderCatalog("user-id-1"); 
+  await findInAnyTab("React Patterns Lab");
+  await findInAnyTab("Product Design Sprint");
+  await expectNotInAnyTab("Design Systems 101");
+  await expectNotInAnyTab("Frontend Testing Clinic");
 });

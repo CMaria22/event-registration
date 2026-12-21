@@ -74,6 +74,15 @@ export const handlers = [
   }),
   http.post("https://api.example.com/registrations", async ({ request }) => {
     const body = (await request.json()) as Partial<NewRegistration>;
+      if (body.id_user === "") {
+        return HttpResponse.json(
+          {
+            status: 401,
+            isSuccess: false,
+          },
+          { status: 401 },
+        );
+      }
     const validationResult = newRegistrationSchema.safeParse(body);
 
   if (!validationResult.success) {
@@ -95,6 +104,7 @@ export const handlers = [
 }
 
     const data = body as NewRegistration;
+  
     const alreadyExists = registrations.some(
       (r) => r.id_event === data.id_event && r.id_user === data.id_user,
     );

@@ -46,11 +46,12 @@ export default function RegistrationForm({event}:{event :Event}) {
       firstName: "",
       lastName: "",
       email: "",
+      agreed: false,
       attendance: "Online",
       notes: "",
     },
   });
-  const [agreement, setAgreement] = useState(false);
+
 const {userId} = useAuth();
 type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry";
 const [status, setStatus] = useState<SubmitStatus>("idle");
@@ -189,11 +190,8 @@ const onSubmit = async (data: RegistrationFormData) => {
           <div className="flex items-center gap-3">
             <input
               id="agreed"
-              {...register("agreed")}
               type="checkbox"
-              name="agreed"
-              checked={agreement}
-              onChange={(e) => setAgreement(e.target.checked)}
+              {...register("agreed")}
               className="h-4 w-4 accent-deep-violet"
             />
             <label htmlFor="agreed" className="text-sm text-slate-700">

@@ -1,4 +1,4 @@
-// src/app/msw-init.tsx
+
 "use client";
 
 import { useEffect } from "react";
