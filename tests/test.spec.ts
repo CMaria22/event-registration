@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { expectNotInAnyTab, expectVisibleInAnyTab, openTabWithCard } from "./testHelpers";
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem("api-mocking", "enabled"),
@@ -34,18 +35,13 @@ test("user authenticates as bob, adds an event and deletes it after", async ({
 
   await page.getByRole("link", { name: "My registrations" }).click();
 
-  const myCard = page
-    .locator("article")
-    .filter({ hasText: "React Patterns Lab" });
 
+  const myCard = await openTabWithCard(page, "React Patterns Lab");
    await myCard.getByRole("button", { name: "Cancel registration" }).click();
 
 const deleteButton = page.getByRole("button", {name: "Yes, cancel"})
 await deleteButton.click();
-  await expect(
-     page.getByRole("heading", { level: 3, name: "React Patterns Lab" }),
-  ).toBeHidden();
-
+await expectNotInAnyTab(page, "React Patterns Lab");
 });
 
 
@@ -99,4 +95,77 @@ test("A user browses or filters events, opens the details and completes the form
   
 }
 );
-//Your session has expired. Please sign in again.
+
+
+test("alice registers successfully then cancels", async ({page, context})=>{
+
+  await page.goto("/my-registration", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Alice" }).click();
+
+  await expect
+    .poll(async () => (await context.cookies()).map((c) => c.name))
+    .toContain("my_cookie");
+
+  const cookie = (await context.cookies()).find((c) => c.name === "my_cookie")!;
+  expect(cookie.httpOnly).toBe(true);
+  expect(cookie.secure).toBe(false);
+  expect(cookie.sameSite).toBe("Lax");
+  expect(cookie.value).toBe("user-id-1");
+
+   await page.goto("/events", { waitUntil: "networkidle" });
+
+   const registerButton = page
+     .locator("article")
+     .filter({ hasText: "Product Design Sprint" })
+     .getByRole("button", { name: "Register" });
+
+   const [response] = await Promise.all([
+     page.waitForResponse(
+       (r) =>
+         r.url().endsWith("/registrations") && r.request().method() === "POST",
+     ),
+     registerButton.click(),
+   ]);
+   expect(response.status()).toBe(201);
+
+   await registerButton.click();
+
+   await page.getByRole("link", { name: "My registrations" }).click();
+
+   const myCard = await openTabWithCard(page, "Product Design Sprint");
+
+   await myCard.getByRole("button", { name: "Cancel registration" }).click();
+
+   const deleteButton = page.getByRole("button", { name: "Yes, cancel" });
+   await deleteButton.click();
+   await expectNotInAnyTab(page, "Product Design Sprint");
+});
+
+test("bob can't see alice's entries", async ({browser})=>{
+  const aliceContext = await browser.newContext();
+  const bobContext = await browser.newContext();
+
+  for (const context of [aliceContext, bobContext]) {
+    await context.addInitScript(() =>
+      localStorage.setItem("api-mocking", "enabled"),
+    );
+  }
+
+  const alicePage = await aliceContext.newPage();
+  const bobPage =  await bobContext.newPage();
+
+  await alicePage.goto("/my-registration", { waitUntil: "networkidle" });
+  await alicePage.getByRole("button",{name: "Alice" }).click();
+
+  await bobPage.goto("/my-registration", { waitUntil: "networkidle" });
+  await bobPage.getByRole("button", { name: "Bob" }).click();
+
+  await expectVisibleInAnyTab( alicePage, "React Patterns Lab");
+  await expectNotInAnyTab( bobPage, "React Patterns Lab");
+})
+
+test("not authenticated shows correct log", async ({page})=>{
+  await page.goto("/my-registration");
+  await expect(page.getByText("This user is not authenticated!")).toBeVisible();
+})
+

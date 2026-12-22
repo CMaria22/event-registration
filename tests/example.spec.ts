@@ -1,31 +1,9 @@
-import { test, expect, Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { registrations } from "@/mocks/fixtures";
+import { expectNotInAnyTab, expectVisibleInAnyTab } from "./testHelpers";
 
 
 
-const TABS = ["Upcoming", "Past"] as const;
-
-async function openTab(page: Page, name: (typeof TABS)[number]) {
-  await page.getByRole("tab", { name: new RegExp(`^${name}`, "i") }).click();
-}
-
-async function expectVisibleInAnyTab(page: Page, text: string | RegExp) {
-  for (const name of TABS) {
-    await openTab(page, name);
-    const heading = page.getByRole("heading", { name: text });
-    if (await heading.isVisible()) {
-      return;
-    }
-  }
-  throw new Error(`"${text}" was not visible in any tab`);
-}
-
-async function expectNotInAnyTab(page: Page, text: string | RegExp) {
-  for (const name of TABS) {
-    await openTab(page, name);
-    await expect(page.getByRole("heading", { name: text })).toHaveCount(0);
-  }
-}
 test("has h2 Events", async ({ page }) => {
   await page.goto("/events");
 
@@ -387,3 +365,5 @@ test("Invalid response shape", async ({ page }) => {
   await expect(page.getByText("Invalid response format")).toBeVisible();
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
 });
+
+
