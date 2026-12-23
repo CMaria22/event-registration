@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import z, { success } from "zod";
+import z from "zod";
 import type {Event } from "@/schemas/event"
 import {sleep } from "@/components/reusable-ui/RegisterButton"
 import { useAuth } from "@/providers/AuthProvider";
@@ -55,7 +55,7 @@ export default function RegistrationForm({event}:{event :Event}) {
 const {userId} = useAuth();
 type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry" | "already";
 const [status, setStatus] = useState<SubmitStatus>("idle");
-const { addRegistration } = useRegistrations();
+const { addRegistration, refreshEvent } = useRegistrations();
 
 const onSubmit = async (data: RegistrationFormData) => {
   setStatus("loading");
@@ -71,6 +71,7 @@ const onSubmit = async (data: RegistrationFormData) => {
     });
     addRegistration(reg);
     setStatus("success");
+    await refreshEvent(event.id);
   } catch (err) {
      console.log(err);
     if (err instanceof ApiError) {
@@ -254,10 +255,6 @@ const onSubmit = async (data: RegistrationFormData) => {
             </div>
           )}
         </button>
-
-        <p className="text-center text-xs text-slate-500">
-          On 422 or 409, keep the inputs and show an explanation.
-        </p>
       </form>
     </div>
   );

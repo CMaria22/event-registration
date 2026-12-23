@@ -11,6 +11,7 @@ import Box from "@mui/material/Box";
 import Modal, { ModalState } from "../reusable-ui/Modal";
 import { sleep } from "../reusable-ui/RegisterButton";
 import { Registration } from "@/schemas/registration";
+import { useRegistrations } from "@/providers/RegistrationProvider";
 
 type RegistrationsState =
   | { status: "idle" }
@@ -31,7 +32,7 @@ export default function RegistrationsCatalog() {
     id: "",
     event_name: "",
   });
-
+  const { refreshEvent } = useRegistrations();
   useEffect(() => {
     if (!userId) {
       setStatus({
@@ -60,6 +61,9 @@ export default function RegistrationsCatalog() {
   }, [userId, reloadKey]);
 
   const handleDelete = async (id: string) => {
+    if (status.status !== "success") return;
+    const eventId = status.registrations.find((r) => r.id === id)?.id_event;
+    
     setDeleteError(null);
     setDeletingId(true);
     try {
@@ -73,6 +77,7 @@ export default function RegistrationsCatalog() {
             }
           : prev,
       );
+       if (eventId) await refreshEvent(eventId);
     } catch (err) {
       setDeleteError(
         err instanceof ApiError ? err.message : "Could not delete registration",

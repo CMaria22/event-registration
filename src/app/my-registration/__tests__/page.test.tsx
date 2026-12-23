@@ -3,10 +3,21 @@ import { registrations } from "@/mocks/fixtures";
 import { server } from "@/mocks/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { registrationHandlerTest } from "@/mocks/scenarios";
 import { resetMockState, state } from "@/mocks/mockState";
+vi.mock("@/providers/RegistrationProvider", () => ({
+  useRegistrations: () => ({
+    state: { status: "success", registrations: [] },
+    reload: vi.fn(),
+    addRegistration: vi.fn(),
+    removeRegistration: vi.fn(),
+    events: {},
+    refreshEvent: vi.fn(),
+  }),
+  useLiveEvent: (event: unknown) => event,
+}));
 
 function renderCatalog(userId: string | undefined = "user-id-1") {
   return render(

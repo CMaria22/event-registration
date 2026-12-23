@@ -74,37 +74,51 @@ export const handlers = [
   }),
   http.post("https://api.example.com/registrations", async ({ request }) => {
     const body = (await request.json()) as Partial<NewRegistration>;
-      if (body.id_user === "") {
-        return HttpResponse.json(
-          {
-            status: 401,
-            isSuccess: false,
-          },
-          { status: 401 },
-        );
-      }
+
+    if (!body.id_user) {
+      return HttpResponse.json(
+        { error: "Unauthorized", status: 401, isSuccess: false },
+        { status: 401 },
+      );
+    }
+
     const validationResult = newRegistrationSchema.safeParse(body);
 
-  if (!validationResult.success) {
-  const errors: Record<string, string> = {};
-  for (const issue of validationResult.error.issues) {
-    const key = issue.path.filter((p) => p !== "body").join(".");
-    if (!(key in errors)) errors[key] = issue.message;
-  }
-  return HttpResponse.json(
-    {
-      error: "Invalid registration data",
-      fields: Object.keys(errors),
-      errors,
-      status: 422,
-      isSuccess: false,
-    },
-    { status: 422 },
-  );
-}
+    if (!validationResult.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of validationResult.error.issues) {
+        const key = issue.path.filter((p) => p !== "body").join(".");
+        if (!(key in errors)) errors[key] = issue.message;
+      }
+      return HttpResponse.json(
+        {
+          error: "Invalid registration data",
+          fields: Object.keys(errors),
+          errors,
+          status: 422,
+          isSuccess: false,
+        },
+        { status: 422 },
+      );
+    }
 
     const data = body as NewRegistration;
-  
+
+    const event = events.find((e) => e.id === data.id_event);
+    const detailedEvent = eventDetails.find((e) => e.id === data.id_event);
+
+    if (!event || !detailedEvent) {
+      return HttpResponse.json(
+        {
+          error: "Event not found",
+          code: "EVENT_NOT_FOUND",
+          status: 404,
+          isSuccess: false,
+        },
+        { status: 404 },
+      );
+    }
+
     const alreadyExists = registrations.some(
       (r) => r.id_event === data.id_event && r.id_user === data.id_user,
     );
@@ -113,45 +127,69 @@ export const handlers = [
       return HttpResponse.json(
         {
           error: "Already registered",
+          code: "USER_ALREADY_REGISTERED",
           status: 409,
           isSuccess: false,
-          code: "USER_ALREADY_REGISTERED"
         },
         { status: 409 },
-       
       );
     }
+
+    if (
+      event.availability.kind === "limited" &&
+      detailedEvent?.availability.kind === "limited"
+    ) {
+      if (event.availability.remaining <= 0) {
+        return HttpResponse.json(
+          {
+            error: "Event is full",
+            code: "EVENT_FULL",
+            status: 409,
+            isSuccess: false,
+          },
+          { status: 409 },
+        );
+      }
+      event.availability.remaining -= 1;
+      detailedEvent.availability.remaining -= 1;
+    }
+
     const newRegistration: Registration = {
       id: `regi-${registrations.length + 1}`,
       ...data,
     };
-    
+
     registrations.push(newRegistration);
+
     return HttpResponse.json(
-      {
-        data: newRegistration,
-        status: 201,
-        isSuccess: true,
-      },
+      { data: newRegistration, status: 201, isSuccess: true },
       { status: 201 },
     );
   }),
+  
   http.delete("https://api.example.com/registrations/:id", ({ params }) => {
-    const { id } = params;
-    const index = registrations.findIndex((r) => r.id === id);
+    const index = registrations.findIndex((r) => r.id === params.id);
     if (index === -1) {
       return HttpResponse.json(
-        {
-          error: "Registration not found",
-          status: 404,
-          isSuccess: false,
-        },
+        { error: "Registration not found", status: 404, isSuccess: false },
         { status: 404 },
       );
     }
-    registrations.splice(index, 1);
+
+    const [removed] = registrations.splice(index, 1);
+
+    const availabilities = new Set(
+      [
+        events.find((e) => e.id === removed.id_event),
+        eventDetails.find((e) => e.id === removed.id_event),
+      ].map((e) => e?.availability),
+    );
+    for (const availability of availabilities) {
+      if (availability?.kind === "limited") availability.remaining += 1;
+    }
+
     return HttpResponse.json(
-      { data: { id }, status: 200, isSuccess: true },
+      { data: { id: removed.id }, status: 200, isSuccess: true },
       { status: 200 },
     );
   }),

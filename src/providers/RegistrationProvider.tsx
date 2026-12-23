@@ -82,9 +82,6 @@ export function RegistrationsProvider({
   const refreshEvent = useCallback(async (eventId: string) => {
     try {
       const fresh = await getEventById(eventId);
-      if (fresh.availability.kind=== "limited" ){
-        fresh.availability.remaining = 0;
-      }
       setEvents((prev) => ({ ...prev, [eventId]: fresh }));
     } catch {
       

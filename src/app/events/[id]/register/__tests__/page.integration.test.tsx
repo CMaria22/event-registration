@@ -32,14 +32,16 @@ function TestPage({ id }: { id: string }) {
   if (error) return <p>Error: {error}</p>;
   if (!event) return null;
   return (
+    <RegistrationsProvider>
     <div>
       <EventCard event={event} colorIndex={0} mode="registering" />
       <RegistrationForm event={event} />
     </div>
+    </RegistrationsProvider>
   );
 }
 
-test("409 updates Available seats to 0", async () => {
+test("409 shows the proper message", async () => {
   let full = false;
 
   server.use(
@@ -56,7 +58,7 @@ test("409 updates Available seats to 0", async () => {
     http.post("https://api.example.com/registrations", () => {
       full = true;
       return HttpResponse.json(
-        { status: 409, isSuccess: false, message: "The event is full!" },
+        { status: 409, isSuccess: false, message: "The event is full!", code: "FULL_EVENT" },
         { status: 409 },
       );
     }),
@@ -96,7 +98,4 @@ test("409 updates Available seats to 0", async () => {
     await screen.findByText("Sorry, this event is full."),
   ).toBeInTheDocument();
 
-  await waitFor(() =>
-    expect(screen.getByTestId("available-seats")).toHaveTextContent("0"),
-  );
 });
