@@ -53,16 +53,7 @@ export const handlers = [
     const my_registration: Registration[] = registrations.filter(
       (r) => r.id_user === id,
     );
-    if (my_registration.length === 0) {
-      return HttpResponse.json(
-        {
-          error: "Registration not found",
-          status: 404,
-          isSuccess: false,
-        },
-        { status: 404 },
-      );
-    }
+   
     return HttpResponse.json(
       {
         data: my_registration,
@@ -166,7 +157,7 @@ export const handlers = [
       { status: 201 },
     );
   }),
-  
+
   http.delete("https://api.example.com/registrations/:id", ({ params }) => {
     const index = registrations.findIndex((r) => r.id === params.id);
     if (index === -1) {

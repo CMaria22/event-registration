@@ -9,7 +9,6 @@ import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import Box from "@mui/material/Box";
 import Modal, { ModalState } from "../reusable-ui/Modal";
-import { sleep } from "../reusable-ui/RegisterButton";
 import { Registration } from "@/schemas/registration";
 import { useRegistrations } from "@/providers/RegistrationProvider";
 
@@ -67,7 +66,6 @@ export default function RegistrationsCatalog() {
     setDeleteError(null);
     setDeletingId(true);
     try {
-      await sleep(2000)
       await deleteRegistration(id);
       setStatus((prev) =>
         prev.status === "success"
@@ -78,15 +76,20 @@ export default function RegistrationsCatalog() {
           : prev,
       );
        if (eventId) await refreshEvent(eventId);
+       return true;
     } catch (err) {
       setDeleteError(
         err instanceof ApiError ? err.message : "Could not delete registration",
       );
+      return false;
     } finally {
       setDeletingId(false);
     }
   };
-
+  const closeModal = () => {
+    setDeleteError(null);
+    setState({ isOpen: false, id: "", event_name: "" });
+  };
   const { upcoming, past } = useMemo(() => {
     if (status.status !== "success") return { upcoming: [], past: [] };
     const today = new Date().toISOString().slice(0, 10);
@@ -146,6 +149,7 @@ export default function RegistrationsCatalog() {
         role="tabpanel"
         id="panel-registrations"
         aria-labelledby={`tab-${tab}`}
+        tabIndex={-1}
         className="mt-6 flex flex-col gap-4"
       >
         {visible.length === 0 ? (
@@ -172,20 +176,18 @@ export default function RegistrationsCatalog() {
         )}
         <Modal
           isOpen={state.isOpen}
-          onCancel={() => {
-            setState({ isOpen: false, id: "", event_name: "" });
-          }}
+          onCancel={closeModal}
           onClose={async () => {
             await handleDelete(state.id);
-            setState({ isOpen: false, id: "", event_name: "" });
+            closeModal();
           }}
+          error={errorDelete}
+          fallbackFocusId="panel-registrations"
           loading={deletingId}
           title={"Cancel this registration?"}
           description={`You will lose your reserved seat for ${state.event_name}`}
           labelledBy="remove-registration-modal"
         />
-
-        {errorDelete && <p role="alert">Error: {errorDelete}</p>}
       </div>
     </Box>
   );
