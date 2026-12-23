@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { formatEventDate, getAvailabilityBadge } from "../formatters";
 import { Availability } from "@/schemas/event";
 
@@ -20,6 +20,30 @@ function checkFormatDate(
     yearFormatted === year
   );
 }
+
+describe.each([
+  { tz: "UTC", offset: 0 },
+  { tz: "Europe/Bucharest", offset: -120 },
+  { tz: "America/New_York", offset: 300 },
+])("date 2027-01-04 in $tz", ({ tz, offset }) => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("it stays 4 jan", () => {
+    vi.stubEnv("TZ", tz);
+    expect(new Date("2027-01-04T12:00:00Z").getTimezoneOffset()).toBe(offset);
+
+    const result = formatEventDate("2027-01-04");
+
+    expect(result).toEqual({
+      monthFormatted: "Jan",
+      dayFormatted: "4",
+      weekdayFormatted: "Monday",
+      yearFormatted: "2027",
+    });
+  });
+});
 
 test("date formatter behaviour", async () => {
   expect(

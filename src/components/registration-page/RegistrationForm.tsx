@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 import type {Event } from "@/schemas/event"
-import {sleep } from "@/components/reusable-ui/RegisterButton"
 import { useAuth } from "@/providers/AuthProvider";
 import { useRegistrations } from "@/providers/RegistrationProvider";
 
@@ -60,7 +59,6 @@ const { addRegistration, refreshEvent } = useRegistrations();
 const onSubmit = async (data: RegistrationFormData) => {
   setStatus("loading");
   try {
-    await sleep(500);
     const reg =await createRegistration({
       id_event: event.id,
       event_name: event.name,

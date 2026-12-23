@@ -12,10 +12,21 @@ export default function EventsRegistrationPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { event, error, loading } = useGetEventById(id);
+  const { event, error, loading,retry } = useGetEventById(id);
   const router = useRouter();
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (error) return (
+    <div role="alert" className="flex flex-col items-start gap-3 p-6">
+      <p>Error: {error}</p>
+      <button
+        type="button"
+        onClick={retry}
+        className="h-8 px-4 bg-primary hover:bg-deep-violet text-white text-sm font-semibold rounded-xl cursor-pointer"
+      >
+        Retry
+      </button>
+    </div>
+  );
   if (!event) return null;
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6 pb-16 sm: pb-6">

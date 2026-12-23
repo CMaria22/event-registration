@@ -16,10 +16,21 @@ export default function EventPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-  const { event, error, loading } = useGetEventById(id);
+  const { event, error, loading, retry } = useGetEventById(id);
   
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (error) return (
+    <div role="alert" className="flex flex-col items-start gap-3 p-6">
+      <p>Error: {error}</p>
+      <button
+        type="button"
+        onClick={retry}
+        className="h-8 px-4 bg-primary hover:bg-deep-violet text-white text-sm font-semibold rounded-xl cursor-pointer"
+      >
+        Retry
+      </button>
+    </div>
+  );
   if (!event) return null;
 
   return (

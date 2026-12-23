@@ -1,4 +1,4 @@
-import { formatEventDate } from "@/lib/formatters";
+import { formatEventDate, getAvailabilityBadge } from "@/lib/formatters";
 import { EventDetails } from "@/schemas/event";
 import { CircleDot, Clock4, Crosshair } from "lucide-react";
 import { RegisterButton } from "../reusable-ui/RegisterButton";
@@ -6,6 +6,7 @@ import { RegisterButton } from "../reusable-ui/RegisterButton";
 export function RegisterSection({ event }: { event: EventDetails }) {
   const { monthFormatted, dayFormatted, weekdayFormatted, yearFormatted } =
     formatEventDate(event.date);
+    const badge = getAvailabilityBadge(event.availability);
   return (
     <>
       <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-6 shadow-sm lg:w-1/3">
@@ -50,11 +51,7 @@ export function RegisterSection({ event }: { event: EventDetails }) {
             <CircleDot className="h-6 w-6 shrink-0 text-slate-900" />
             <div className="flex flex-col">
               <span className="text-base font-bold text-slate-900">
-                {event.availability.kind === "limited"
-                  ? event.availability.remaining + " spots left"
-                  : event.availability.kind === "unlimited"
-                    ? "Unlimited spots"
-                    : "Unknown availability"}
+                {badge.label}
               </span>
               <span className="text-xs  text-slate-400">
                 Availability confirmed by mock API
@@ -62,7 +59,7 @@ export function RegisterSection({ event }: { event: EventDetails }) {
             </div>
           </div>
         </div>
-        
+
         <RegisterButton
           event={event}
           enabled={
@@ -72,7 +69,6 @@ export function RegisterSection({ event }: { event: EventDetails }) {
             event.availability.kind === "unknown"
           }
           label="Register now"
-          action="redirect"
         />
         <span className="mx-auto block w-fit rounded-full px-2 py-0.5 text-[11px] tracking-wide text-slate-400">
           {event.fee === 0

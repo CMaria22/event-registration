@@ -118,7 +118,6 @@ export function EventCard({
                 event.availability.kind === "unlimited" ||
                 event.availability.kind === "unknown"
               }
-              action="redirect"
             />
 
             <Link

@@ -4,9 +4,6 @@ import { server } from "@/mocks/server";
 import { eventResponse } from "@/mocks/scenarios";
 import EventPage from "../[id]/page";
 import { act, Suspense } from "react";
-import { delay, http, HttpResponse } from "msw";
-import { RegisterButton } from "@/components/reusable-ui/RegisterButton";
-import { type Event } from "@/schemas/event";
 import { EventsExplorer } from "@/components/events-page/EventsExplorer";
 import { EventCatalog } from "@/components/events-page/EventCatalog";
 import { events } from "@/mocks/fixtures";
@@ -68,11 +65,14 @@ test("shows what happens when you're registered for an event", async () => {
   expect(errorMessage).toHaveStyle({ color: "rgb(255, 0, 0)" });*/
 });
 
+/*
+now the button just redirects the user
 test("A request is pending", async () => {
   server.use(
     http.post("https://api.example.com/registrations", async () => {
       await delay("infinite");
       return HttpResponse.json({});
+
     }),
   );
   const event_test: Event = {
@@ -86,14 +86,14 @@ test("A request is pending", async () => {
     availability: { kind: "limited", remaining: 5 },
     fee: 0,
   };
-  render(<RegisterButton event={event_test} />);
+  render(< event={event_test} />);
   const button = screen.getByRole("button", { name: "Register" });
   button.click();
   const button_pending = await screen.findByRole("button", {
     name: "Registering...",
   });
   expect(button_pending).toBeDisabled();
-});
+});*/
 
 test("typing 'prod' in search shows only the matching event", async () => {
   const user = userEvent.setup();
