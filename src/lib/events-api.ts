@@ -16,15 +16,19 @@ import {
 
 export class ApiError extends Error {
   readonly status: number;
+  code: string | undefined;
 
   constructor(
     status: number,
     message?: string,
     public body?: unknown,
+    code?:string,
   ) {
     super(message ?? `Request failed with status ${status}`);
     this.name = "ApiError";
     this.status = status;
+    this.body=body;
+    this.code = code;
   }
 }
 
@@ -124,7 +128,7 @@ export async function createRegistration(registration: {
     const message =
       (json as { error?: string } | undefined)?.error ??
       `Request failed (${response.status})`;
-    throw new ApiError(response.status, message, json);
+    throw new ApiError(response.status, message, json, json.code);
   }
 
   const parsed = CreateRegistrationResponseSchema.safeParse(json);

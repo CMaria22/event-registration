@@ -98,6 +98,7 @@ export const conflictResponse = http.post(
         error: "Already registered for this event",
         status: 409,
         isSuccess: false,
+        code: "FULL_EVENT"
       },
       {
         status: 409,
@@ -176,7 +177,8 @@ export const fullEventRegistrationResponse = http.post(
       {
         status: 409,
         isSuccess: false,
-        message: "The event is full!"
+        message: "The event is full!",
+        code: "FULL_EVENT"
       },
       { status: 409 },
     );

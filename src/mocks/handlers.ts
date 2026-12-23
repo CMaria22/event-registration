@@ -113,10 +113,12 @@ export const handlers = [
       return HttpResponse.json(
         {
           error: "Already registered",
-          status: 400,
+          status: 409,
           isSuccess: false,
+          code: "USER_ALREADY_REGISTERED"
         },
-        { status: 400 },
+        { status: 409 },
+       
       );
     }
     const newRegistration: Registration = {

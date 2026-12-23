@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import z from "zod";
+import z, { success } from "zod";
 import type {Event } from "@/schemas/event"
 import {sleep } from "@/components/reusable-ui/RegisterButton"
 import { useAuth } from "@/providers/AuthProvider";
@@ -53,9 +53,9 @@ export default function RegistrationForm({event}:{event :Event}) {
   });
 
 const {userId} = useAuth();
-type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry";
+type SubmitStatus = "idle"| "loading" | "success" | "expired" | "full" | "retry" | "already";
 const [status, setStatus] = useState<SubmitStatus>("idle");
-const { addRegistration, refreshEvent } = useRegistrations();
+const { addRegistration } = useRegistrations();
 
 const onSubmit = async (data: RegistrationFormData) => {
   setStatus("loading");
@@ -75,7 +75,13 @@ const onSubmit = async (data: RegistrationFormData) => {
      console.log(err);
     if (err instanceof ApiError) {
       if (err.status === 401) return setStatus("expired");
-      if (err.status === 409) { refreshEvent(event.id); return setStatus("full");} 
+      if (err.status === 409) { 
+        if(err.code&&err.code==="FULL_EVENT")
+           return setStatus("full");
+        if(err.code&&err.code==="USER_ALREADY_REGISTERED")
+           return setStatus("already");
+        } 
+      
       if (err.status === 422) {
         const fieldErrors =
           (err.body as { errors?: Record<string, string> })?.errors ?? {};
@@ -225,11 +231,18 @@ const onSubmit = async (data: RegistrationFormData) => {
             </button>
           </div>
         )}
+        {
+          status==="already" &&(
+            <span role="alert" className={errorClass}>
+            User already registered for this event!
+            </span>
+          )
+        }
         {status === "success" && <p role="status">Registration complete!</p>}
 
         <button
           type="submit"
-          disabled={status === "loading"}
+          disabled={status === "loading" || status==="success"}
           className="w-full rounded-xl bg-deep-violet px-4 py-3.5 font-semibold text-white shadow-md transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {status == "loading" ? (

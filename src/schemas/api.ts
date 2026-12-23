@@ -32,5 +32,6 @@ export const errorResponseSchema = z.object({
   error: z.string(),
   status: z.number(),
   fields: z.array(z.string()).optional(),
+  code: z.string().optional(),
   isSuccess: z.literal(false),
 });
