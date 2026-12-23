@@ -62,6 +62,7 @@ export function RegisterSection({ event }: { event: EventDetails }) {
             </div>
           </div>
         </div>
+        
         <RegisterButton
           event={event}
           enabled={

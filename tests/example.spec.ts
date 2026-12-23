@@ -64,7 +64,7 @@ test("401 handling response", async ({ page }) => {
     .filter({ has: page.getByRole("button", { name: "Retry" }) });
   await expect(alert).toBeVisible();
 });
-
+/*.  It was wrote when the register button on the card made the creating registration action.
 test("A request is pending", async ({ page }) => {
   await page.goto("/events");
   const button = page.locator("button", { hasText: "Register" });
@@ -72,7 +72,7 @@ test("A request is pending", async ({ page }) => {
   expect(await button.first().textContent()).toBe("Registering...");
   expect(await button.first().isDisabled()).toBeTruthy();
 });
-
+*/
 test("events are rendered on the server", async ({ request }) => {
   const res = await request.get("/events");
   expect(res.status()).toBe(200);

@@ -109,6 +109,7 @@ export function EventCard({
           </span>
 
           <div className="flex flex-wrap items-center gap-3">
+
             <RegisterButton
               event={event}
               enabled={
@@ -117,6 +118,7 @@ export function EventCard({
                 event.availability.kind === "unlimited" ||
                 event.availability.kind === "unknown"
               }
+              action="redirect"
             />
 
             <Link

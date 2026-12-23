@@ -17,31 +17,38 @@ test("user authenticates as bob, adds an event and deletes it after", async ({
 
   await page.goto("/events", { waitUntil: "networkidle" });
 
-  const registerButton = page
+
+  await page
     .locator("article")
     .filter({ hasText: "React Patterns Lab" })
-    .getByRole("button", { name: "Register" });
+    .getByRole("button", { name: "Register" })
+    .click();
+  await expect(page).toHaveURL(/\/events\/[^/]+\/register/);
+
+  
+      await page.getByLabel("First name").fill("ana");
+      await page.getByLabel("Last name").fill("example");
+      await page.getByLabel("Email").fill("ana@example.com");
+      await page
+        .getByLabel("I agree to the event participation terms.")
+        .check();
 
   const [response] = await Promise.all([
     page.waitForResponse(
       (r) =>
         r.url().endsWith("/registrations") && r.request().method() === "POST",
     ),
-    registerButton.click(),
+      await page.getByRole("button", { name: "Complete registration" }).click()
   ]);
   expect(response.status()).toBe(201);
 
-  await registerButton.click();
-
   await page.getByRole("link", { name: "My registrations" }).click();
 
-
   const myCard = await openTabWithCard(page, "React Patterns Lab");
-   await myCard.getByRole("button", { name: "Cancel registration" }).click();
+  await myCard.getByRole("button", { name: "Cancel registration" }).click();
+  await page.getByRole("button", { name: "Yes, cancel" }).click();
 
-const deleteButton = page.getByRole("button", {name: "Yes, cancel"})
-await deleteButton.click();
-await expectNotInAnyTab(page, "React Patterns Lab");
+  await expectNotInAnyTab(page, "React Patterns Lab");
 });
 
 
@@ -118,17 +125,22 @@ test("alice registers successfully then cancels", async ({page, context})=>{
      .locator("article")
      .filter({ hasText: "Product Design Sprint" })
      .getByRole("button", { name: "Register" });
+     await registerButton.click();
+     await page.getByLabel("First name").fill("ana");
+     await page.getByLabel("Last name").fill("example");
+     await page.getByLabel("Email").fill("ana@example.com");
+     await page.getByLabel("I agree to the event participation terms.").check();
 
    const [response] = await Promise.all([
      page.waitForResponse(
        (r) =>
          r.url().endsWith("/registrations") && r.request().method() === "POST",
      ),
-     registerButton.click(),
+     page.getByRole("button", { name: "Complete registration" }).click(),
    ]);
    expect(response.status()).toBe(201);
 
-   await registerButton.click();
+   //await page.getByRole("button", { name: "Complete registration" }).click();
 
    await page.getByRole("link", { name: "My registrations" }).click();
 
