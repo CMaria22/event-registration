@@ -40,11 +40,17 @@ export function getAvailabilityBadge(availability: Availability) {
         className: "bg-[#EDE9FE] text-deep-violet",
       };
     case "limited":
+      if (availability.remaining === 0) {
+        return {
+          label: "Sold out",
+          className: "bg-[#FEE2E2] text-danger",
+        };
+      } else {
         return {
           label: `${availability.remaining} ${availability.remaining === 1 ? "spot" : "spots"} left`,
           className: "bg-[#DCF5E7] text-success",
         };
-      
+      }
     default:
       const _exhaustiveCheck: never = availability;
       throw new Error(
