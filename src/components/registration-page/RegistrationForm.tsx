@@ -230,18 +230,16 @@ const onSubmit = async (data: RegistrationFormData) => {
             </button>
           </div>
         )}
-        {
-          status==="already" &&(
-            <span role="alert" className={errorClass}>
+        {status === "already" && (
+          <span role="alert" className={errorClass}>
             User already registered for this event!
-            </span>
-          )
-        }
+          </span>
+        )}
         {status === "success" && <p role="status">Registration complete!</p>}
 
         <button
           type="submit"
-          disabled={status === "loading" || status==="success"}
+          disabled={status === "loading" || status === "success"}
           className="w-full rounded-xl bg-deep-violet px-4 py-3.5 font-semibold text-white shadow-md transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {status == "loading" ? (
